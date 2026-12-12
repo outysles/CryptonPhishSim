@@ -244,8 +244,19 @@
                                 <ListBox ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" DisplayMemberPath="Name"/>
                             </DockPanel>
                         </Border>
-                        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="12,0,0,0">
-                            <StackPanel DataContext="{Binding SelectedTemplate}">
+                        <DockPanel Grid.Column="1" Margin="12,0,0,0">
+                            <StackPanel DockPanel.Dock="Bottom">
+                                <Border Style="{StaticResource Divider}" Margin="0,8"/>
+                                <TextBlock Text="Kırmızı bayrak ipuçları (bilgilendirme e-postası/kayıt için — her satır bir ipucu)" Style="{StaticResource Label}"/>
+                                <TextBox Text="{Binding RedFlagsText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="64" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <Button Content="Kaydet" Command="{Binding SaveTemplateCommand}" Style="{StaticResource AccentButton}"/>
+                                    <Button Content="E-posta önizle" Command="{Binding PreviewEmailCommand}"/>
+                                    <Button Content="Sahte sayfa önizle" Command="{Binding PreviewFakePageCommand}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel DataContext="{Binding SelectedTemplate}" Margin="0,0,8,0">
                                 <TextBlock Text="Şablon adı" Style="{StaticResource Label}"/>
                                 <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="64"/>
                                 <Grid Margin="0,0,0,0">
@@ -281,17 +292,8 @@
                                     <CheckBox Content="Parola" IsChecked="{Binding ShowPasswordField}"/>
                                 </StackPanel>
                             </StackPanel>
-                        </ScrollViewer>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="12,0,0,0">
-                            <Border Style="{StaticResource Divider}" Margin="0,8"/>
-                            <TextBlock Text="Kırmızı bayrak ipuçları (bilgilendirme e-postası/kayıt için — her satır bir ipucu)" Style="{StaticResource Label}"/>
-                            <TextBox Text="{Binding RedFlagsText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="70" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
-                            <WrapPanel Margin="0,10,0,0">
-                                <Button Content="Kaydet" Command="{Binding SaveTemplateCommand}" Style="{StaticResource AccentButton}"/>
-                                <Button Content="E-posta önizle" Command="{Binding PreviewEmailCommand}"/>
-                                <Button Content="Sahte sayfa önizle" Command="{Binding PreviewFakePageCommand}"/>
-                            </WrapPanel>
-                        </StackPanel>
+                            </ScrollViewer>
+                        </DockPanel>
                     </Grid>
                 </TabItem>
 
