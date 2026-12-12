@@ -47,6 +47,7 @@ public sealed class MainViewModel : ObservableObject
         SaveTemplateCommand = new RelayCommand(SaveTemplate, () => SelectedTemplate != null);
         PreviewEmailCommand = new RelayCommand(PreviewEmail, () => SelectedTemplate != null);
         PreviewFakePageCommand = new RelayCommand(PreviewFakePage, () => SelectedTemplate != null);
+        RestoreDefaultsCommand = new RelayCommand(RestoreDefaults);
         SaveAuthorizationCommand = new RelayCommand(SaveAuthorization);
         TestSendCommand = new AsyncCommand(TestSendAsync, () => SelectedTemplate != null);
         StartCampaignCommand = new AsyncCommand(StartCampaignAsync, () => Selected != null && _sendCts == null);
@@ -197,6 +198,23 @@ public sealed class MainViewModel : ObservableObject
     public ICommand SaveTemplateCommand { get; }
     public ICommand PreviewEmailCommand { get; }
     public ICommand PreviewFakePageCommand { get; }
+    public ICommand RestoreDefaultsCommand { get; }
+
+    private void RestoreDefaults()
+    {
+        if (!Dialogs.Confirm("Varsayılan şablonlar",
+            "Yerleşik şablonlar (kargo, BT parola, HRWEB bordro, Microsoft 365, bilgilendirme) en güncel profesyonel, resimli tasarımla yeniden yüklenecek. Kendi eklediğiniz özel şablonlar korunur. Devam edilsin mi?", "Yükle"))
+            return;
+        var custom = Templates.Where(t => !t.BuiltIn).ToList();
+        Templates.Clear();
+        foreach (var t in BuiltInTemplates.All()) Templates.Add(t);
+        foreach (var t in custom) Templates.Add(t);
+        _store.SaveTemplates(Templates);
+        SelectedTemplate = Templates.FirstOrDefault();
+        Raise(nameof(RedFlagsText));
+        _store.Audit("templates-restore", "", "yerleşik şablonlar güncel tasarımla yeniden yüklendi");
+        Status = "Varsayılan şablonlar en güncel profesyonel tasarımla yüklendi.";
+    }
 
     private void NewTemplate()
     {
