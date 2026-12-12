@@ -1,5 +1,5 @@
 ﻿# logo-drawing.xaml çiziminden çok boyutlu Windows ikonu (app.ico) üretir; uygulama içi logo ile birebir aynıdır.
-# Kullanım: powershell -STA -ExecutionPolicy Bypass -File assets\make-icon.ps1
+# Kullanım: powershell -ExecutionPolicy Bypass -File assets\make-icon.ps1
 Add-Type -AssemblyName PresentationCore, PresentationFramework, WindowsBase
 $ErrorActionPreference = 'Stop'
 $out = Join-Path $PSScriptRoot 'app.ico'

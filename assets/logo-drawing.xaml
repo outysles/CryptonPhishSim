@@ -1,10 +1,6 @@
 <DrawingGroup xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
     <GeometryDrawing Brush="#1C1D1F" Geometry="M28,0 H228 A28,28 0 0 1 256,28 V228 A28,28 0 0 1 228,256 H28 A28,28 0 0 1 0,228 V28 A28,28 0 0 1 28,0 Z"/>
     <GeometryDrawing Geometry="M14,14 H242 V242 H14 Z"><GeometryDrawing.Pen><Pen Brush="#3A3D42" Thickness="4"/></GeometryDrawing.Pen></GeometryDrawing>
-    <GeometryDrawing Brush="#A6FF00" Geometry="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"/>
-    <GeometryDrawing Brush="#20240F" Geometry="M99,121 H151 V153 H99 Z"><GeometryDrawing.Pen><Pen Brush="#5A6170" Thickness="3"/></GeometryDrawing.Pen></GeometryDrawing>
-    <GeometryDrawing Geometry="M99,121 L125,140 L151,121"><GeometryDrawing.Pen><Pen Brush="#9CA3B0" Thickness="3" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
-    <GeometryDrawing Geometry="M129,99 V138 A11,11 0 1 1 107,138"><GeometryDrawing.Pen><Pen Brush="#A6FF00" Thickness="4.5" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen></GeometryDrawing>
-    <GeometryDrawing Geometry="M107,138 L113,130"><GeometryDrawing.Pen><Pen Brush="#A6FF00" Thickness="4.5" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen></GeometryDrawing>
-    <GeometryDrawing Brush="#A6FF00" Geometry="M124,99 A5,5 0 1 0 134,99 A5,5 0 1 0 124,99 Z"/>
+    <GeometryDrawing Brush="#FF5E8A" Geometry="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"/>
+    <GeometryDrawing Brush="#FF5E8A" Geometry="F1M110.24,117.49L110.24,127.51 113.08,127.51C116.94,127.51 118.87,125.82 118.87,122.44 118.87,119.14 116.94,117.49 113.08,117.49L110.24,117.49z M103,111.93L114.34,111.93C122.44,111.93 126.48,115.35 126.48,122.17 126.48,125.4 125.32,128.01 123,130.01 120.68,132 117.57,133 113.69,133L110.24,133 110.24,144.07 103,144.07 103,111.93z M131.19,111.93L138.43,111.93 138.43,124.75 151.74,124.75 151.74,111.93 159,111.93 159,144.07 151.74,144.07 151.74,130.98 138.43,130.98 138.43,144.07 131.19,144.07 131.19,111.93z"/>
 </DrawingGroup>
