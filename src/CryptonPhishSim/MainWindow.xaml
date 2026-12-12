@@ -91,6 +91,26 @@
                         <StackPanel Margin="6">
                             <Border Style="{StaticResource SectionCard}">
                                 <StackPanel>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock DockPanel.Dock="Left" Text="Kampanyalar" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Content="+ Yeni kampanya" Command="{Binding NewCampaignCommand}" Style="{StaticResource AccentButton}"/>
+                                            <Button Content="Sil" Command="{Binding DeleteCampaignCommand}" Style="{StaticResource GhostButton}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8" Text="Üzerine tıklayarak kampanya seçin. Seçili kampanyanın ayrıntıları aşağıda görünür."/>
+                                    <DataGrid ItemsSource="{Binding Campaigns}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="220" MinHeight="90">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Ad" Binding="{Binding Name}" Width="*"/>
+                                            <DataGridTextColumn Header="Durum" Binding="{Binding Status}" Width="110"/>
+                                            <DataGridTextColumn Header="Alıcı" Binding="{Binding Recipients.Count}" Width="70"/>
+                                            <DataGridTextColumn Header="Oluşturma" Binding="{Binding CreatedUtc, StringFormat=yyyy-MM-dd HH:mm}" Width="140"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SectionCard}">
+                                <StackPanel>
                                     <TextBlock Text="Seçili kampanya" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
                                     <TextBlock Text="{Binding Selected.Name}" Style="{StaticResource H1}"/>
                                     <WrapPanel>

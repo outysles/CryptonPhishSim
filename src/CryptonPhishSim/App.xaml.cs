@@ -58,10 +58,24 @@ public partial class App : Application
     public static string ErrorText(Exception ex) => ex switch
     {
         UserException or NotAuthorizedException or DomainBlockedException => ex.Message,
+        System.Net.Mail.SmtpException se => SmtpHint(se),
         UnauthorizedAccessException => "Dosyaya erişim reddedildi.",
         IOException io => "Dosya işlemi başarısız: " + io.Message,
         _ => "Beklenmeyen hata: " + ex.Message,
     };
+
+    /// <summary>SMTP hatalarını Türkçe, eyleme dönük mesaja çevirir.</summary>
+    private static string SmtpHint(System.Net.Mail.SmtpException se)
+    {
+        var raw = (se.InnerException?.Message ?? se.Message).ToLowerInvariant();
+        if (raw.Contains("not authenticated") || raw.Contains("5.7.57") || raw.Contains("authentication required") || raw.Contains("must issue a starttls"))
+            return "SMTP kimlik doğrulaması başarısız. Ayarlar > SMTP'de kullanıcı adı/parolayı girip 'Ayarları kaydet' deyin ve 'Kimlik doğrulama' ile 'STARTTLS' seçili olsun. Office 365/Exchange kullanıyorsanız ilgili posta kutusunda 'Authenticated SMTP (SMTP AUTH)' iznini açtırın; port genelde 587'dir.";
+        if (raw.Contains("5.7.60") || raw.Contains("send as") || raw.Contains("not allowed") || raw.Contains("denied"))
+            return "SMTP sunucusu bu 'Gönderen' adresiyle göndermeyi reddetti. Simülasyon için gönderen adresini, kimlik doğrulayan hesabın göndermesine izin verilen bir adresle değiştirin (veya sunucuda 'Send As' izni tanımlayın).";
+        if (raw.Contains("timed out") || raw.Contains("timeout") || raw.Contains("no such host") || raw.Contains("unable to connect") || raw.Contains("connection"))
+            return "SMTP sunucusuna bağlanılamadı. Sunucu adı/port ve TLS (STARTTLS/SSL) ayarlarını ve ağ erişimini kontrol edin.";
+        return "E-posta gönderilemedi: " + se.Message;
+    }
 
     /// <summary>Başsız mod: yerleşik takip sunucusunu başlatır (--serve).</summary>
     private static int RunCli(string[] args)

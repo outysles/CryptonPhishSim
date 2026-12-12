@@ -266,7 +266,21 @@ public sealed class MainViewModel : ObservableObject
         Status = "Yetki kaydı kaydedildi.";
     }
 
-    private IMailSender NewSender() => new SmtpMailSender(_settings.Smtp);
+    private IMailSender NewSender()
+    {
+        var s = _settings.Smtp;
+        if (string.IsNullOrWhiteSpace(s.Host))
+            throw new UserException("SMTP sunucusu girilmemiş. Ayarlar > SMTP bölümünü doldurup 'Ayarları kaydet' deyin.");
+        if (s.UseAuth)
+        {
+            if (string.IsNullOrWhiteSpace(s.Username))
+                throw new UserException("SMTP kullanıcı adı boş. Ayarlar > SMTP'de girip 'Ayarları kaydet' deyin.");
+            var pwd = OperatingSystem.IsWindows() ? Dpapi.Unprotect(s.EncryptedPassword) : "";
+            if (string.IsNullOrEmpty(pwd))
+                throw new UserException("SMTP parolası kayıtlı değil. Ayarlar > SMTP'de parolayı yazıp 'Ayarları kaydet' düğmesine basın (parola DPAPI ile şifrelenir). Sunucunuz modern kimlik doğrulama/OAuth zorunlu kılıyorsa, SMTP AUTH (temel kimlik doğrulama) iznini açtırmanız gerekebilir.");
+        }
+        return new SmtpMailSender(s);
+    }
 
     private async Task TestSendAsync()
     {
