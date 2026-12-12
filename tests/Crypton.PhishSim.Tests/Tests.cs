@@ -323,19 +323,15 @@ public class SenderTests : IDisposable
     private CampaignService NewSvc() => new(new Store(_dir));
 
     [Fact]
-    public async Task AuthorizationGate_BlocksWithoutRecord()
+    public async Task Send_WorksWithoutInAppAuthorization()
     {
+        // Yetki elle/yazılı alındığı için uygulama içi yetki kapısı yoktur.
         var svc = NewSvc();
         var settings = Synth.Settings("sirket.local");
         var tpl = BuiltInTemplates.All()[0];
         var c = new Campaign { Id = "campgate1", Name = "K", TemplateId = tpl.Id, Recipients = [Synth.R("A", "a@sirket.local", "Orion")] };
         svc.Upsert(c);
         var sender = new CampaignSender(svc, settings, new FakeMailSender());
-        await Assert.ThrowsAsync<NotAuthorizedException>(() => sender.SendCampaignAsync(c, tpl, null, default));
-
-        // Yetki kaydı eklenince gönderebilir
-        c.Authorization = new Authorization { Approver = "CISO", Scope = "Tüm holding" };
-        svc.Upsert(c);
         var res = await sender.SendCampaignAsync(c, tpl, null, default);
         Assert.Single(res);
         Assert.True(res[0].Ok);

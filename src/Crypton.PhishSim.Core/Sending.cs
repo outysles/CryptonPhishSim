@@ -5,17 +5,9 @@ public sealed class CampaignSender(CampaignService service, AppSettings settings
 {
     public int DelayMs => settings.MaxPerMinute > 0 ? (int)(60000.0 / settings.MaxPerMinute) : 0;
 
-    /// <summary>Yetki kapısı: güvenlik önlemi açıkken tam bir yetki kaydı olmadan gönderim yapılamaz.</summary>
-    public void EnsureAuthorized(Campaign c)
-    {
-        if (settings.RequireAuthorization && c.Authorization?.IsComplete != true)
-            throw new NotAuthorizedException("Yazılı yetki kaydı (onaylayan + kapsam) olmadan kampanya başlatılamaz. Ayarlar'dan yetki kaydını girin veya güvenlik önlemini bilinçli olarak kapatın.");
-    }
-
     public async Task<List<SendResult>> SendCampaignAsync(Campaign c, Template template, IProgress<SendResult>? progress, CancellationToken ct)
     {
-        EnsureAuthorized(c);
-        service.Store.Audit("campaign-start", c.Id, $"{c.Recipients.Count} alıcı, şablon {template.Name}, onaylayan {c.Authorization?.Approver}");
+        service.Store.Audit("campaign-start", c.Id, $"{c.Recipients.Count} alıcı, şablon {template.Name}");
         c.Status = CampaignStatus.Calisiyor;
         c.StartedUtc = DateTime.UtcNow;
         service.Upsert(c);

@@ -47,10 +47,9 @@ public static class BuiltInTemplates
     {
         var parts = brand.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0) return "•";
-        // Tek kelimelik marka (ör. HRWEB) için ilk iki harf; çok kelimeli için baş harfler
-        if (parts.Length == 1)
-            return (parts[0].Length >= 2 ? parts[0][..2] : parts[0]).ToUpperInvariant();
-        return (parts[0][..1] + parts[1][..1]).ToUpperInvariant();
+        var s = parts[0][..1];
+        if (parts.Length > 1) s += parts[1][..1];
+        return s.ToUpperInvariant();
     }
 
     public static List<Template> All() =>

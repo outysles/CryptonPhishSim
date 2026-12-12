@@ -48,7 +48,6 @@ public sealed class MainViewModel : ObservableObject
         PreviewEmailCommand = new RelayCommand(PreviewEmail, () => SelectedTemplate != null);
         PreviewFakePageCommand = new RelayCommand(PreviewFakePage, () => SelectedTemplate != null);
         RestoreDefaultsCommand = new RelayCommand(RestoreDefaults);
-        SaveAuthorizationCommand = new RelayCommand(SaveAuthorization);
         TestSendCommand = new AsyncCommand(TestSendAsync, () => SelectedTemplate != null);
         StartCampaignCommand = new AsyncCommand(StartCampaignAsync, () => Selected != null && _sendCts == null);
         PauseCampaignCommand = new RelayCommand(() => _sendCts?.Cancel(), () => _sendCts != null);
@@ -107,15 +106,8 @@ public sealed class MainViewModel : ObservableObject
         {
             foreach (var r in Selected.Recipients) Recipients.Add(new RecipientRow(r, _settings));
             SelectedTemplate = Templates.FirstOrDefault(t => t.Id == Selected.TemplateId) ?? SelectedTemplate;
-            ApproverName = Selected.Authorization?.Approver ?? "";
-            AuthScope = Selected.Authorization?.Scope ?? "";
-            AuthNote = Selected.Authorization?.Note ?? "";
         }
         Raise(nameof(SelectedTemplate));
-        Raise(nameof(ApproverName));
-        Raise(nameof(AuthScope));
-        Raise(nameof(AuthNote));
-        Raise(nameof(AuthSummary));
         Raise(nameof(HasCampaign));
         RefreshReport();
     }
@@ -249,47 +241,18 @@ public sealed class MainViewModel : ObservableObject
         OpenHtml(Pages.FakeLogin(t, DemoRecipient().Token, _settings.BaseUrl), "onizleme-form");
     }
 
-    // ---------- Gönderim + Yetki ----------
-    public string ApproverName { get; set; } = "";
-    public string AuthScope { get; set; } = "";
-    public string AuthNote { get; set; } = "";
-    public ICommand SaveAuthorizationCommand { get; }
+    // ---------- Gönderim ----------
     public ICommand TestSendCommand { get; }
     public ICommand StartCampaignCommand { get; }
     public ICommand PauseCampaignCommand { get; }
 
     public bool HasCampaign => Selected != null;
 
-    public string AuthSummary => Selected == null
-        ? "Önce bir kampanya seçin/oluşturun — yetki kaydı kampanyaya bağlıdır."
-        : Selected?.Authorization?.IsComplete == true
-        ? $"Yetki kaydı var — onaylayan: {Selected.Authorization!.Approver} ({Selected.Authorization.DateUtc.ToLocalTime():yyyy-MM-dd})"
-        : "Yetki kaydı YOK. Güvenlik önlemi açıkken kampanya başlatılamaz.";
-
     private string _testEmail = "";
     public string TestEmail { get => _testEmail; set => Set(ref _testEmail, value); }
 
     private double _progress;
     public double Progress { get => _progress; set => Set(ref _progress, value); }
-
-    private void SaveAuthorization()
-    {
-        if (Selected is not { } c)
-        {
-            Dialogs.Info("Yetki kaydı", "Yetki kaydı bir kampanyaya bağlıdır. Önce 'Kampanyalar' sekmesinden bir kampanya seçin veya '+ Yeni kampanya' ile oluşturun.", error: true);
-            return;
-        }
-        if (string.IsNullOrWhiteSpace(ApproverName) || string.IsNullOrWhiteSpace(AuthScope))
-        {
-            Dialogs.Info("Yetki kaydı", "Onaylayan ve Kapsam alanları zorunludur.", error: true);
-            return;
-        }
-        c.Authorization = new Authorization { Approver = ApproverName.Trim(), Scope = AuthScope.Trim(), Note = AuthNote.Trim(), DateUtc = DateTime.UtcNow };
-        _svc.Upsert(c);
-        _store.Audit("authorization-save", c.Id, $"onaylayan {c.Authorization.Approver}, kapsam {c.Authorization.Scope}");
-        Raise(nameof(AuthSummary));
-        Status = "Yetki kaydı kaydedildi.";
-    }
 
     private IMailSender NewSender()
     {
@@ -328,7 +291,6 @@ public sealed class MainViewModel : ObservableObject
             return;
 
         var sender = new CampaignSender(_svc, _settings, NewSender());
-        sender.EnsureAuthorized(c); // yetki kapısı
 
         if (!Dialogs.Confirm("Kampanyayı başlat",
             $"'{c.Name}' kampanyası {c.Recipients.Count} alıcıya gönderilecek. Yalnızca yetkili iç farkındalık testi için kullanın. Devam?", "Başlat"))
@@ -491,7 +453,6 @@ public sealed class MainViewModel : ObservableObject
     public string ListenPort { get; set; } = "";
     public string CompanyDomainsText { get; set; } = "";
     public string CompaniesText { get; set; } = "";
-    public bool RequireAuthorization { get; set; } = true;
     public bool EnforceDomainAllowlist { get; set; } = true;
     public string MaxPerMinute { get; set; } = "30";
     public string ItContact { get; set; } = "";
@@ -507,7 +468,7 @@ public sealed class MainViewModel : ObservableObject
         BaseUrl = s.BaseUrl; ListenHost = s.ListenHost; ListenPort = s.ListenPort.ToString();
         CompanyDomainsText = string.Join("\n", s.CompanyDomains);
         CompaniesText = string.Join("\n", s.Companies);
-        RequireAuthorization = s.RequireAuthorization; EnforceDomainAllowlist = s.EnforceDomainAllowlist;
+        EnforceDomainAllowlist = s.EnforceDomainAllowlist;
         MaxPerMinute = s.MaxPerMinute.ToString(); ItContact = s.ItContact; HrContact = s.HrContact;
         AdCompanyAttribute = s.AdCompanyAttribute;
     }
@@ -528,7 +489,7 @@ public sealed class MainViewModel : ObservableObject
         s.ListenPort = int.TryParse(ListenPort, out var lp) ? lp : 8080;
         s.CompanyDomains = CompanyDomainsText.Split('\n', ',').Select(x => x.Trim().TrimStart('@')).Where(x => x.Length > 0).Distinct().ToList();
         s.Companies = CompaniesText.Split('\n', ',').Select(x => x.Trim()).Where(x => x.Length > 0).Distinct().ToList();
-        s.RequireAuthorization = RequireAuthorization; s.EnforceDomainAllowlist = EnforceDomainAllowlist;
+        s.EnforceDomainAllowlist = EnforceDomainAllowlist;
         s.MaxPerMinute = int.TryParse(MaxPerMinute, out var mp) && mp > 0 ? mp : 30;
         s.ItContact = ItContact.Trim(); s.HrContact = HrContact.Trim();
         s.AdCompanyAttribute = string.IsNullOrWhiteSpace(AdCompanyAttribute) ? "company" : AdCompanyAttribute.Trim();

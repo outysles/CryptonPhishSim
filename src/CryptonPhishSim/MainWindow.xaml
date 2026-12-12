@@ -180,22 +180,9 @@
                                         </Border>
                                         <Border Style="{StaticResource Card}" Padding="14,12">
                                             <StackPanel>
-                                                <TextBlock Text="&#xE72E;" FontFamily="{StaticResource Icons}" FontSize="15" Foreground="{StaticResource TextDim}" Margin="0,0,0,6"/>
-                                                <TextBlock FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock">
-                                                            <Setter Property="Text" Value="Yetki yok"/>
-                                                            <Setter Property="Foreground" Value="{StaticResource Warning}"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Selected.Authorization.IsComplete}" Value="True">
-                                                                    <Setter Property="Text" Value="Yetki var"/>
-                                                                    <Setter Property="Foreground" Value="{StaticResource Accent}"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-                                                <TextBlock Text="Yetki kaydı" Foreground="{StaticResource TextDim}" FontSize="11.5"/>
+                                                <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="15" Foreground="{StaticResource TextDim}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="{Binding Selected.Status}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+                                                <TextBlock Text="Durum" Foreground="{StaticResource TextDim}" FontSize="11.5"/>
                                             </StackPanel>
                                         </Border>
                                     </UniformGrid>
@@ -304,19 +291,6 @@
                             <StackPanel>
                                 <Border Style="{StaticResource SectionCard}">
                                     <StackPanel>
-                                        <TextBlock Text="Yazılı yetki kaydı" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
-                                        <TextBlock Text="{Binding AuthSummary}" TextWrapping="Wrap" Foreground="{StaticResource Warning}" Margin="0,0,0,8"/>
-                                        <TextBlock Text="Onaylayan (ör. CISO / İK yöneticisi)" Style="{StaticResource Label}"/>
-                                        <TextBox Text="{Binding ApproverName, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"/>
-                                        <TextBlock Text="Kapsam (hangi şirketler/çalışanlar)" Style="{StaticResource Label}"/>
-                                        <TextBox Text="{Binding AuthScope, UpdateSourceTrigger=PropertyChanged}" MaxLength="300"/>
-                                        <TextBlock Text="Not / referans (talep no vb.)" Style="{StaticResource Label}"/>
-                                        <TextBox Text="{Binding AuthNote, UpdateSourceTrigger=PropertyChanged}" MaxLength="500"/>
-                                        <Button Content="Yetki kaydını kaydet" Command="{Binding SaveAuthorizationCommand}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
-                                    </StackPanel>
-                                </Border>
-                                <Border Style="{StaticResource SectionCard}">
-                                    <StackPanel>
                                         <TextBlock Text="Test gönderimi" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
                                         <TextBlock Text="Kendi adresinize test e-postası" Style="{StaticResource Label}"/>
                                         <DockPanel>
@@ -347,7 +321,7 @@
                                 <Border Style="{StaticResource SectionCard}">
                                     <StackPanel>
                                         <TextBlock Text="Kampanyayı başlat" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
-                                        <TextBlock Text="Yetki kaydı gereklidir (güvenlik önlemi açıkken). Gönderim hız sınırına uyar." Style="{StaticResource Hint}"/>
+                                        <TextBlock Text="Gönderim hız sınırına uyar. Yalnızca yazılı yetkiye sahip olduğunuz kampanyaları başlatın." Style="{StaticResource Hint}"/>
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                             <Button Content="Gönderimi başlat" Command="{Binding StartCampaignCommand}" Style="{StaticResource AccentButton}" MinWidth="150"/>
                                             <Button Content="Duraklat" Command="{Binding PauseCampaignCommand}" Style="{StaticResource DangerButton}" Margin="8,0,0,0"/>
@@ -548,8 +522,7 @@
                                     <Border Style="{StaticResource SectionCard}" Visibility="{Binding SelectedIndex, ElementName=SettingsNav, Converter={StaticResource IndexEquals}, ConverterParameter=2}">
                                         <StackPanel>
                                             <TextBlock Text="Güvenlik önlemleri" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
-                                            <CheckBox Content="Kampanya öncesi yazılı yetki kaydı zorunlu" IsChecked="{Binding RequireAuthorization}"/>
-                                            <CheckBox Content="Alan adı allowlist zorunlu (kurum dışı/ücretsiz engellenir)" IsChecked="{Binding EnforceDomainAllowlist}" Margin="0,6,0,0"/>
+                                            <CheckBox Content="Alan adı allowlist zorunlu (kurum dışı/ücretsiz engellenir)" IsChecked="{Binding EnforceDomainAllowlist}"/>
                                             <TextBlock Text="Kurum alan adları (her satır bir alan adı)" Style="{StaticResource Label}"/>
                                             <TextBox Text="{Binding CompanyDomainsText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="70" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="{StaticResource Mono}"/>
                                             <TextBlock Text="Holding şirketleri (her satır bir şirket)" Style="{StaticResource Label}"/>

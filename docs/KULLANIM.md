@@ -17,8 +17,8 @@ kimlerin **açtığını / tıkladığını / sahte forma veri girdiğini** öl�
 - **KVKK** ve ilgili yerel mevzuata uyun; gerekiyorsa çalışan temsilcilerini / işçi kurulunu bilgilendirin.
 - Bu aracı **gerçek kimlik bilgisi yakalamak** için **asla** kullanmayın. Araç bunu bilinçli olarak yapmaz:
   sahte form girdileri sunucuda okunur ve **anında atılır.**
-- Her kampanya için uygulamadaki **Yetki kaydı** alanını doldurun (onaylayan, kapsam, tarih, not). Bu kayıt
-  denetim günlüğüne yazılır ve varsayılan olarak kampanya başlatmanın ön koşuludur.
+- Yazılı yetkiyi (onaylayan, kapsam, tarih) **kurum süreçlerinizle (elle)** alın ve saklayın. Tüm kampanya
+  eylemleri uygulamanın denetim günlüğüne (kim/ne zaman/ne) ayrıca kaydedilir.
 - Uygulama **telemetri göndermez**; tüm veriler yalnızca çalıştığı bilgisayarda tutulur.
 
 ---
@@ -27,7 +27,7 @@ kimlerin **açtığını / tıkladığını / sahte forma veri girdiğini** öl�
 
 - **Alan adı allowlist:** Yalnızca yapılandırdığınız kurum alan adlarına gönderim yapılır. Kurum dışı ve
   ücretsiz/webmail (gmail, hotmail…) adresleri **engellenir**.
-- **Yetki kapısı:** Güvenlik önlemi açıkken, tam bir yazılı yetki kaydı olmadan kampanya başlatılamaz.
+- **Yazılı yetki (kurum dışı):** Yazılı yetki yönetim/İK/hukuktan **kurum süreçlerinizle (elle)** alınır; kampanyayı yalnızca bu yetkiye sahipken başlatın.
 - **Parola saklanmaz:** Sunucu form gönderimini işlerken girilen değerleri atar; yalnızca boolean olay +
   zaman damgası kaydeder (birim testiyle doğrulanır).
 - **Denetim günlüğü:** Oluştur / başlat / durdur / gönder / olay / dışa aktar eylemleri `audit.log` dosyasına
@@ -51,7 +51,7 @@ kimlerin **açtığını / tıkladığını / sahte forma veri girdiğini** öl�
 4. **Alıcılar** sekmesi: **CSV içe aktar** (sütunlar: `ad, e-posta, şirket, departman`). Allowlist durumu
    her satırda gösterilir.
 5. **Gönderim** sekmesi:
-   - **Yazılı yetki kaydını** doldurun ve kaydedin.
+   - Kampanyayı başlatmadan önce **yazılı yetkinizin** (yönetim/İK/hukuk) hazır olduğundan emin olun.
    - **Yerleşik takip sunucusunu başlatın** (veya sunucuda `CryptonPhishSim.exe --serve`).
    - İsterseniz kendinize **test gönderimi** yapın.
    - **Gönderimi başlatın.** Gönderim hız sınırına uyar.
