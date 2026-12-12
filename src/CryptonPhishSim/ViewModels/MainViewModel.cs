@@ -46,7 +46,7 @@ public sealed class MainViewModel : ObservableObject
         PreviewEmailCommand = new RelayCommand(PreviewEmail, () => SelectedTemplate != null);
         PreviewFakePageCommand = new RelayCommand(PreviewFakePage, () => SelectedTemplate != null);
         PreviewEducationCommand = new RelayCommand(PreviewEducation, () => SelectedTemplate != null);
-        SaveAuthorizationCommand = new RelayCommand(SaveAuthorization, () => Selected != null);
+        SaveAuthorizationCommand = new RelayCommand(SaveAuthorization);
         TestSendCommand = new AsyncCommand(TestSendAsync, () => SelectedTemplate != null);
         StartCampaignCommand = new AsyncCommand(StartCampaignAsync, () => Selected != null && _sendCts == null);
         PauseCampaignCommand = new RelayCommand(() => _sendCts?.Cancel(), () => _sendCts != null);
@@ -101,6 +101,7 @@ public sealed class MainViewModel : ObservableObject
         Raise(nameof(AuthScope));
         Raise(nameof(AuthNote));
         Raise(nameof(AuthSummary));
+        Raise(nameof(HasCampaign));
         RefreshReport();
     }
 
@@ -232,7 +233,11 @@ public sealed class MainViewModel : ObservableObject
     public ICommand StartCampaignCommand { get; }
     public ICommand PauseCampaignCommand { get; }
 
-    public string AuthSummary => Selected?.Authorization?.IsComplete == true
+    public bool HasCampaign => Selected != null;
+
+    public string AuthSummary => Selected == null
+        ? "Önce bir kampanya seçin/oluşturun — yetki kaydı kampanyaya bağlıdır."
+        : Selected?.Authorization?.IsComplete == true
         ? $"Yetki kaydı var — onaylayan: {Selected.Authorization!.Approver} ({Selected.Authorization.DateUtc.ToLocalTime():yyyy-MM-dd})"
         : "Yetki kaydı YOK. Güvenlik önlemi açıkken kampanya başlatılamaz.";
 
@@ -244,7 +249,16 @@ public sealed class MainViewModel : ObservableObject
 
     private void SaveAuthorization()
     {
-        if (Selected is not { } c) return;
+        if (Selected is not { } c)
+        {
+            Dialogs.Info("Yetki kaydı", "Yetki kaydı bir kampanyaya bağlıdır. Önce 'Kampanyalar' sekmesinden bir kampanya seçin veya '+ Yeni kampanya' ile oluşturun.", error: true);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(ApproverName) || string.IsNullOrWhiteSpace(AuthScope))
+        {
+            Dialogs.Info("Yetki kaydı", "Onaylayan ve Kapsam alanları zorunludur.", error: true);
+            return;
+        }
         c.Authorization = new Authorization { Approver = ApproverName.Trim(), Scope = AuthScope.Trim(), Note = AuthNote.Trim(), DateUtc = DateTime.UtcNow };
         _svc.Upsert(c);
         _store.Audit("authorization-save", c.Id, $"onaylayan {c.Authorization.Approver}, kapsam {c.Authorization.Scope}");
