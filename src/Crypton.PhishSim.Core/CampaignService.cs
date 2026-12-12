@@ -11,6 +11,7 @@ public sealed class CampaignService
     private readonly object _lock = new();
     private readonly Dictionary<string, string> _tokenToCampaign = new();
     private readonly Dictionary<string, Campaign> _campaigns = new();
+    private DateTime _lastIndexReload = DateTime.UtcNow;
 
     public CampaignService(Store store)
     {
@@ -52,14 +53,65 @@ public sealed class CampaignService
         }
     }
 
+    /// <summary>Kampanyayı diskten yeniden okur (başka bir süreç olayları yazmış olabilir) ve bellekteki örneği günceller.</summary>
+    public Campaign? ReloadFromDisk(string id)
+    {
+        lock (_lock)
+        {
+            var fresh = _store.LoadCampaign(id);
+            if (fresh == null) return _campaigns.TryGetValue(id, out var ex) ? ex : null;
+            if (_campaigns.TryGetValue(id, out var cur))
+            {
+                // Seçim referansı korunacak şekilde mevcut örneği güncelle
+                cur.Name = fresh.Name;
+                cur.TemplateId = fresh.TemplateId;
+                cur.Status = fresh.Status;
+                cur.StartedUtc = fresh.StartedUtc;
+                cur.Authorization = fresh.Authorization;
+                cur.Recipients = fresh.Recipients;
+                cur.Events = fresh.Events;
+                foreach (var r in cur.Recipients)
+                    if (Tokens.IsValid(r.Token)) _tokenToCampaign[r.Token] = cur.Id;
+                return cur;
+            }
+            Index(fresh);
+            return fresh;
+        }
+    }
+
     public (Campaign Campaign, Recipient Recipient)? Resolve(string token)
     {
         lock (_lock)
         {
-            if (!Tokens.IsValid(token) || !_tokenToCampaign.TryGetValue(token, out var cid)) return null;
+            if (!Tokens.IsValid(token)) return null;
+            if (!_tokenToCampaign.TryGetValue(token, out var cid))
+            {
+                // Jeton bilinmiyor: başka bir süreçte yeni kampanya/alıcı eklenmiş olabilir — diskten tazele.
+                MaybeReloadIndex();
+                if (!_tokenToCampaign.TryGetValue(token, out cid)) return null;
+            }
             if (!_campaigns.TryGetValue(cid, out var c)) return null;
             var r = c.FindByToken(token);
             return r == null ? null : (c, r);
+        }
+    }
+
+    /// <summary>Tüm kampanyaları diskten tazeler (jeton indeksini günceller). Aşırı disk erişimini önlemek için kısıtlanır.</summary>
+    private void MaybeReloadIndex()
+    {
+        if ((DateTime.UtcNow - _lastIndexReload).TotalSeconds < 3) return;
+        _lastIndexReload = DateTime.UtcNow;
+        foreach (var fresh in _store.LoadCampaigns())
+        {
+            if (_campaigns.TryGetValue(fresh.Id, out var cur))
+            {
+                cur.Recipients = fresh.Recipients;
+                cur.Events = fresh.Events;
+                cur.Status = fresh.Status;
+            }
+            else _campaigns[fresh.Id] = cur = fresh;
+            foreach (var r in cur.Recipients)
+                if (Tokens.IsValid(r.Token)) _tokenToCampaign[r.Token] = cur.Id;
         }
     }
 

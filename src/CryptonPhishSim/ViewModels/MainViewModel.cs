@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Crypton.PhishSim.App.Mvvm;
 using Crypton.PhishSim.App.Services;
 using Crypton.PhishSim.Core;
@@ -15,6 +16,7 @@ public sealed class MainViewModel : ObservableObject
     private AppSettings _settings;
     private PhishWebServer? _server;
     private CancellationTokenSource? _sendCts;
+    private readonly DispatcherTimer _reportTimer;
 
     public MainViewModel(CampaignService svc)
     {
@@ -60,13 +62,26 @@ public sealed class MainViewModel : ObservableObject
         OpenDataDirCommand = new RelayCommand(() => TryOpen(_store.DataDir));
         RefreshAuditCommand = new RelayCommand(RefreshAudit);
 
+        // Raporlar sekmesindeyken panoyu otomatik tazele (olaylar sunucu tarafından gelir)
+        _reportTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        _reportTimer.Tick += (_, _) => { if (SelectedTab == 4) RefreshReport(); };
+
         RefreshAudit();
         RefreshReport();
     }
 
     // ---------- Genel ----------
     private int _selectedTab;
-    public int SelectedTab { get => _selectedTab; set { if (Set(ref _selectedTab, value)) { if (value == 4) RefreshReport(); if (value == 6) RefreshAudit(); } } }
+    public int SelectedTab
+    {
+        get => _selectedTab;
+        set
+        {
+            if (!Set(ref _selectedTab, value)) return;
+            if (value == 4) { RefreshReport(); _reportTimer?.Start(); } else _reportTimer?.Stop();
+            if (value == 6) RefreshAudit();
+        }
+    }
 
     private string _status = "Hazır.";
     public string Status { get => _status; set => Set(ref _status, value); }
@@ -371,7 +386,9 @@ public sealed class MainViewModel : ObservableObject
     private void RefreshReportCore()
     {
         CompanyRows.Clear(); DeptRows.Clear(); ClickedList.Clear(); DataList.Clear(); RepeatList.Clear();
-        if (Selected is not { } c) { Metrics = null; RaiseReport(); return; }
+        if (Selected is not { } sel) { Metrics = null; RaiseReport(); return; }
+        // Olaylar başka bir süreç (ayrı --serve sunucusu) tarafından yazılmış olabilir; en güncel hali diskten oku.
+        var c = _svc.ReloadFromDisk(sel.Id) ?? sel;
         var m = CampaignMetrics.Compute(c);
         Metrics = m;
 
@@ -390,7 +407,7 @@ public sealed class MainViewModel : ObservableObject
         foreach (var d in depts) DeptRows.Add(d);
         foreach (var r in m.With(EventKind.Tiklandi, company)) ClickedList.Add(r);
         foreach (var r in m.With(EventKind.VeriGirildi, company)) DataList.Add(r);
-        foreach (var o in RepeatOffenders.Across(_svc.All())) RepeatList.Add(o);
+        foreach (var o in RepeatOffenders.Across(_store.LoadCampaigns())) RepeatList.Add(o);
 
         RaiseReport();
     }
@@ -575,6 +592,7 @@ public sealed class MainViewModel : ObservableObject
 
     public void Shutdown()
     {
+        try { _reportTimer?.Stop(); } catch { }
         try { _sendCts?.Cancel(); } catch { }
         try { _server?.StopAsync().GetAwaiter().GetResult(); } catch { }
     }
