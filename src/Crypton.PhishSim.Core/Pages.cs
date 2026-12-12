@@ -58,9 +58,9 @@ public static class Pages
     {
         var parts = brand.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0) return "•";
-        var s = parts[0][..1];
-        if (parts.Length > 1) s += parts[1][..1];
-        return s.ToUpperInvariant();
+        if (parts.Length == 1)
+            return (parts[0].Length >= 2 ? parts[0][..2] : parts[0]).ToUpperInvariant();
+        return (parts[0][..1] + parts[1][..1]).ToUpperInvariant();
     }
 
     private static Color ParseColor(string hex, Color fallback)
@@ -87,22 +87,87 @@ public static class Pages
         ".edu h1{color:#107c10}.flag{background:#fff4f4;border-left:4px solid #d13438;padding:8px 12px;margin:8px 0;border-radius:4px}" +
         ".banner{background:#fff4ce;border:1px solid #f2c94c;padding:10px 14px;border-radius:6px;font-size:13px}";
 
-    /// <summary>Sahte giriş formu. Hangi alanların gösterileceği şablona göre; action /s/{token}'a POST eder.
+    /// <summary>Markaya uygun, profesyonel sahte giriş portalı. action /s/{token}'a POST eder.
     /// Girilen hiçbir değer sunucuda saklanmaz — yalnızca gönderim olayı (jeton) kaydedilir.</summary>
     public static string FakeLogin(Template t, string token, string baseUrl)
     {
-        var brand = string.IsNullOrWhiteSpace(t.FakePageBrand) ? "Kurumsal Giriş" : t.FakePageBrand;
-        var title = string.IsNullOrWhiteSpace(t.FakePageTitle) ? brand : t.FakePageTitle;
+        var brand = string.IsNullOrWhiteSpace(t.FakePageBrand)
+            ? (string.IsNullOrWhiteSpace(t.FromName) ? "Kurumsal Giriş" : t.FromName) : t.FakePageBrand;
+        var title = string.IsNullOrWhiteSpace(t.FakePageTitle) ? brand + " — Oturum açın" : t.FakePageTitle;
+        var color = string.IsNullOrWhiteSpace(t.BrandColor) ? "#0067b8" : t.BrandColor;
+
         var fields = "";
-        if (t.ShowNameField) fields += "<label>Ad Soyad</label><input name=\"ad\" autocomplete=\"off\">";
-        if (t.ShowEmailField) fields += "<label>E-posta</label><input name=\"eposta\" type=\"email\" autocomplete=\"off\">";
-        if (t.ShowPasswordField) fields += "<label>Parola</label><input name=\"parola\" type=\"password\" autocomplete=\"off\">";
-        return $"<!DOCTYPE html><html lang=\"tr\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\">" +
-               $"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{E(title)}</title>" +
-               $"<style>{Style}</style></head><body><div class=\"box\"><div class=\"brand\">{E(brand)}</div>" +
-               $"<form method=\"post\" action=\"{E(Links.Submit(baseUrl, token))}\" autocomplete=\"off\">{fields}" +
-               "<button type=\"submit\">Giriş yap</button></form></div></body></html>";
+        if (t.ShowNameField)
+            fields += "<label>Ad Soyad</label><input name=\"ad\" type=\"text\" autocomplete=\"off\" placeholder=\"Ad Soyad\">";
+        if (t.ShowEmailField)
+            fields += "<label>E-posta veya kullanıcı adı</label><input name=\"eposta\" type=\"text\" autocomplete=\"off\" placeholder=\"ornek@sirket.com\">";
+        if (t.ShowPasswordField)
+            fields += "<label>Parola</label><input name=\"parola\" type=\"password\" autocomplete=\"off\" placeholder=\"••••••••\">";
+
+        var html = LoginTemplate
+            .Replace("__COLOR__", color)
+            .Replace("__BRAND__", E(brand))
+            .Replace("__INIT__", E(Initials(brand)))
+            .Replace("__TITLE__", E(title))
+            .Replace("__FIELDS__", fields)
+            .Replace("__ACTION__", E(Links.Submit(baseUrl, token)))
+            .Replace("__YEAR__", DateTime.Now.Year.ToString());
+        return html;
     }
+
+    private const string LoginTemplate = """
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>__TITLE__</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Arial,sans-serif;color:#1b1b1b;background:#eef1f5;
+ background-image:radial-gradient(1200px 500px at 50% -10%, __COLOR__22, transparent);
+ min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:__COLOR__;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600;
+ box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.topbar .badge{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);
+ display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:36px 20px}
+.card{background:#fff;width:100%;max-width:410px;border-radius:12px;box-shadow:0 10px 40px rgba(20,30,50,.15);padding:38px 36px}
+.card h1{font-size:23px;margin:0 0 6px;font-weight:600}
+.card .sub{color:#6b7280;font-size:14px;margin:0 0 26px}
+label{display:block;font-size:13px;font-weight:600;color:#3a3f46;margin:16px 0 6px}
+input[type=text],input[type=password]{width:100%;padding:12px 14px;border:1px solid #cfd4db;border-radius:7px;font-size:15px;outline:none;transition:.15s}
+input:focus{border-color:__COLOR__;box-shadow:0 0 0 3px __COLOR__22}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:13px}
+.row label{margin:0;font-weight:400;color:#4b5563;display:flex;align-items:center;gap:7px}
+.row a{color:__COLOR__;text-decoration:none}
+.row a:hover{text-decoration:underline}
+button{margin-top:24px;width:100%;padding:13px;background:__COLOR__;color:#fff;border:0;border-radius:7px;font-size:15px;font-weight:600;cursor:pointer;transition:.15s}
+button:hover{filter:brightness(.94)}
+.secure{display:flex;align-items:center;justify-content:center;gap:7px;color:#7b828c;font-size:12px;margin-top:22px}
+.secure svg{width:13px;height:13px;fill:#7b828c}
+.foot{text-align:center;color:#9aa0a6;font-size:12px;padding:22px}
+</style></head>
+<body>
+<div class="topbar"><span class="badge">__INIT__</span><span>__BRAND__</span></div>
+<div class="wrap">
+  <div class="card">
+    <h1>Oturum açın</h1>
+    <div class="sub">__BRAND__ hesabınızla devam edin</div>
+    <form method="post" action="__ACTION__" autocomplete="off">
+      __FIELDS__
+      <div class="row">
+        <label><input type="checkbox" style="width:auto;margin:0"> Beni hatırla</label>
+        <a href="#">Parolanızı mı unuttunuz?</a>
+      </div>
+      <button type="submit">Giriş yap</button>
+    </form>
+    <div class="secure">
+      <svg viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5 3.8 9.7 9 11 5.2-1.3 9-6 9-11V5l-9-4zm0 10.9h7c-.5 3.9-3.1 7.3-7 8.4V12H5V6.3l7-3.1V11.9z"/></svg>
+      Bağlantı güvenli — bilgileriniz şifrelenir
+    </div>
+  </div>
+</div>
+<div class="foot">© __YEAR__ __BRAND__. Tüm hakları saklıdır. · Gizlilik · Yardım</div>
+</body></html>
+""";
 
     /// <summary>Form gönderildikten sonra gösterilen nötr/zararsız sayfa. Testi açık etmez; bilgilendirme e-postayla yapılır.</summary>
     public static string Submitted() =>
