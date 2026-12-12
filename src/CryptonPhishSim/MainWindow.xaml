@@ -327,7 +327,6 @@
                                 <Border Style="{StaticResource SectionCard}" Visibility="{Binding SelectedIndex, ElementName=GonderimNav, Converter={StaticResource IndexEquals}, ConverterParameter=1}">
                                     <StackPanel>
                                         <TextBlock Text="Test gönderimi" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
-                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"><Run Text="SMTP: "/><Run Text="{Binding SmtpHost, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=":"/><Run Text="{Binding SmtpPort, Mode=OneWay}"/></TextBlock>
                                         <TextBlock Text="Kendi adresinize test e-postası" Style="{StaticResource Label}"/>
                                         <DockPanel>
                                             <Button DockPanel.Dock="Right" Content="Test gönder" Command="{Binding TestSendCommand}" Margin="8,0,0,0"/>
