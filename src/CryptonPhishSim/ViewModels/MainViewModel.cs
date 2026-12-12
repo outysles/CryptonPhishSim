@@ -508,14 +508,28 @@ public sealed class MainViewModel : ObservableObject
     }
 
     // ---------- Denetim ----------
-    public ObservableCollection<string> AuditLines { get; } = [];
+    public ObservableCollection<AuditEntry> AuditEntries { get; } = [];
+    private List<AuditEntry> _allAudit = [];
     public ICommand RefreshAuditCommand { get; }
     public ICommand OpenDataDirCommand { get; }
 
+    private string _auditFilter = "";
+    public string AuditFilter { get => _auditFilter; set { if (Set(ref _auditFilter, value)) ApplyAuditFilter(); } }
+    public int AuditCount => AuditEntries.Count;
+
     private void RefreshAudit()
     {
-        AuditLines.Clear();
-        foreach (var l in _store.ReadAuditTail(500)) AuditLines.Add(l);
+        _allAudit = _store.ReadAuditTail(1000).Select(AuditEntry.Parse).Where(e => e != null).Select(e => e!).ToList();
+        ApplyAuditFilter();
+    }
+
+    private void ApplyAuditFilter()
+    {
+        AuditEntries.Clear();
+        var q = _auditFilter.Trim();
+        foreach (var e in _allAudit)
+            if (q.Length == 0 || e.Matches(q)) AuditEntries.Add(e);
+        Raise(nameof(AuditCount));
     }
 
     // ---------- Yardımcılar ----------
@@ -536,6 +550,78 @@ public sealed class MainViewModel : ObservableObject
         try { _sendCts?.Cancel(); } catch { }
         try { _server?.StopAsync().GetAwaiter().GetResult(); } catch { }
     }
+}
+
+/// <summary>Denetim günlüğü satırı (JSON) — arayüzde sütunlu, renk kodlu gösterim için çözümlenir.</summary>
+public sealed class AuditEntry
+{
+    public DateTime Utc { get; init; }
+    public string Time { get; init; } = "";
+    public string User { get; init; } = "";
+    public string Action { get; init; } = "";
+    public string ActionLabel { get; init; } = "";
+    public string Icon { get; init; } = "\uE9F9";
+    public string Category { get; init; } = "normal"; // normal | accent | warning | danger
+    public string Campaign { get; init; } = "";
+    public string Detail { get; init; } = "";
+
+    public bool Matches(string q) =>
+        ActionLabel.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+        Action.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+        Campaign.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+        Detail.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+        User.Contains(q, StringComparison.OrdinalIgnoreCase);
+
+    public static AuditEntry? Parse(string line)
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(line);
+            var r = doc.RootElement;
+            string Get(string k) => r.TryGetProperty(k, out var v) ? v.GetString() ?? "" : "";
+            var action = Get("action");
+            var (label, icon, cat) = Describe(action);
+            var utc = DateTime.TryParse(Get("utc"), null, System.Globalization.DateTimeStyles.RoundtripKind, out var dt) ? dt : DateTime.MinValue;
+            var user = Get("user");
+            var shortUser = user.Contains('\\') ? user[(user.IndexOf('\\') + 1)..] : user;
+            return new AuditEntry
+            {
+                Utc = utc,
+                Time = utc == DateTime.MinValue ? "" : utc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"),
+                User = shortUser,
+                Action = action,
+                ActionLabel = label,
+                Icon = icon,
+                Category = cat,
+                Campaign = Get("campaign"),
+                Detail = Get("detail"),
+            };
+        }
+        catch { return null; }
+    }
+
+    private static (string Label, string Icon, string Category) Describe(string action) => action switch
+    {
+        "campaign-create" => ("Kampanya oluşturuldu", "\uE710", "accent"),
+        "campaign-start" => ("Gönderim başladı", "\uE724", "accent"),
+        "campaign-finish" => ("Gönderim tamamlandı", "\uE73E", "normal"),
+        "campaign-delete" => ("Kampanya silindi", "\uE74D", "danger"),
+        "authorization-save" => ("Yetki kaydı", "\uE72E", "accent"),
+        "recipients-import" => ("Alıcı içe aktarıldı", "\uE8FA", "normal"),
+        "template-save" => ("Şablon kaydedildi", "\uE70F", "normal"),
+        "settings-save" => ("Ayarlar kaydedildi", "\uE713", "normal"),
+        "event" => ("Takip olayı", "\uE7C3", "accent"),
+        "blocked" => ("Engellendi", "\uE733", "warning"),
+        "send-error" => ("Gönderim hatası", "\uEA39", "danger"),
+        "test-send" => ("Test gönderimi", "\uE724", "normal"),
+        "followup-start" => ("Bilgilendirme başladı", "\uE8F2", "accent"),
+        "followup-finish" => ("Bilgilendirme bitti", "\uE8F2", "normal"),
+        "serve-start" => ("Sunucu başlatıldı", "\uE756", "accent"),
+        "serve-stop" => ("Sunucu durduruldu", "\uE71A", "warning"),
+        "report-export" => ("Rapor dışa aktarıldı", "\uEDE1", "normal"),
+        "list-export" => ("Liste dışa aktarıldı", "\uEDE1", "normal"),
+        _ => (action, "\uE9F9", "normal"),
+    };
 }
 
 /// <summary>Alıcı satırı + allowlist durumu (arayüz tablosu için).</summary>

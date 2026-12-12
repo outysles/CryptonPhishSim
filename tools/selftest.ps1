@@ -51,6 +51,24 @@ $campaign = [pscustomobject]@{
 $campaign | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $data 'campaigns\selftest01.json') -Encoding utf8
 Write-Host "Tohumlandı: $($recs.Count) alıcı, $($events.Count) olay"
 
+# Denetim günlüğünü örnek kayıtlarla zenginleştir (profesyonel görünüm için)
+$auditSeed = @(
+    @{ action = 'campaign-create'; campaign = 'selftest01'; detail = 'Q4 Farkındalık Testi' },
+    @{ action = 'recipients-import'; campaign = 'selftest01'; detail = 'CSV: 114 eklendi, 2 geçersiz atlandı' },
+    @{ action = 'authorization-save'; campaign = 'selftest01'; detail = 'onaylayan CISO - Demo, kapsam Tüm holding (demo)' },
+    @{ action = 'settings-save'; campaign = ''; detail = 'baseUrl http://localhost:8080, 4 alan adı' },
+    @{ action = 'campaign-start'; campaign = 'selftest01'; detail = '114 alıcı, şablon Microsoft 365 oturum uyarısı' },
+    @{ action = 'blocked'; campaign = 'selftest01'; detail = 'biri@gmail.com: Ücretsiz/webmail adresine gönderim engellendi' },
+    @{ action = 'campaign-finish'; campaign = 'selftest01'; detail = '113 gönderildi, 1 atlandı/başarısız' },
+    @{ action = 'report-export'; campaign = 'selftest01'; detail = 'rapor-Q4.html' }
+)
+$t0 = (Get-Date).ToUniversalTime().AddMinutes(-30)
+$auditLines = for ($k = 0; $k -lt $auditSeed.Count; $k++) {
+    $a = $auditSeed[$k]
+    ([pscustomobject]@{ utc = $t0.AddMinutes($k).ToString('o'); user = "$env:COMPUTERNAME\$env:USERNAME"; machine = $env:COMPUTERNAME; action = $a.action; campaign = $a.campaign; detail = $a.detail } | ConvertTo-Json -Compress)
+}
+$auditLines | Set-Content (Join-Path $data 'audit.log') -Encoding utf8
+
 # --- Sunucu öz-sınaması ---
 $proc = Start-Process -FilePath $exe -ArgumentList '--serve', '--port', "$port" -PassThru
 try {
@@ -103,6 +121,11 @@ try {
     Start-Sleep -Milliseconds 900
     [W]::SetForegroundWindow($h) | Out-Null
     Save-Shot $win (Join-Path $shots 'ayarlar.png')
+    # Denetim
+    Select-El (Find-ByName $win 'Denetim' 4000)
+    Start-Sleep -Milliseconds 1500
+    [W]::SetForegroundWindow($h) | Out-Null
+    Save-Shot $win (Join-Path $shots 'denetim.png')
     Write-Host "Ekran görüntüleri: $shots"
 }
 finally {

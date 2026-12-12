@@ -482,14 +482,78 @@
                 <!-- DENETİM -->
                 <TabItem Header="Denetim">
                     <DockPanel Margin="6">
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
                             <Button DockPanel.Dock="Left" Content="Yenile" Command="{Binding RefreshAuditCommand}"/>
-                            <TextBlock VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{StaticResource TextDim}" FontSize="11.5"
-                                       Text="Tüm kampanya eylemleri (oluştur / başlat / durdur / gönder / olay / dışa aktar) kim-ne zaman-ne olarak kaydedilir."/>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource Chip}" VerticalAlignment="Center" Margin="8,0,0,0">
+                                <TextBlock VerticalAlignment="Center"><Run Text="{Binding AuditCount, Mode=OneWay}"/><Run Text=" kayıt" Foreground="{StaticResource TextDim}"/></TextBlock>
+                            </Border>
+                            <TextBox DockPanel.Dock="Right" Width="240" Text="{Binding AuditFilter, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Denetim ara" ToolTip="Eylem, kullanıcı, kampanya veya ayrıntı ile filtrele"/>
+                            <TextBlock VerticalAlignment="Center" Margin="12,0,12,0" Foreground="{StaticResource TextDim}" FontSize="11.5" TextTrimming="CharacterEllipsis"
+                                       Text="Tüm eylemler kim-ne zaman-ne olarak kaydedilir."/>
                         </DockPanel>
-                        <ListBox ItemsSource="{Binding AuditLines}" FontFamily="{StaticResource Mono}" FontSize="11.5">
-                            <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate>
-                        </ListBox>
+                        <Border Style="{StaticResource Card}" Padding="0">
+                            <DataGrid ItemsSource="{Binding AuditEntries}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                      RowHeight="40" BorderThickness="0" Background="Transparent">
+                                <DataGrid.Resources>
+                                    <!-- Kategoriye göre renklenen eylem rozeti -->
+                                    <Style x:Key="AuditChip" TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="4"/>
+                                        <Setter Property="Padding" Value="8,3"/>
+                                        <Setter Property="Background" Value="{StaticResource Bg3}"/>
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Category}" Value="accent"><Setter Property="Background" Value="{StaticResource AccentSoft}"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding Category}" Value="danger"><Setter Property="Background" Value="{StaticResource DangerSoft}"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding Category}" Value="warning"><Setter Property="Background" Value="#22FFC04D"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                    <Style x:Key="AuditChipText" TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource Text}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Category}" Value="accent"><Setter Property="Foreground" Value="{StaticResource Accent}"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding Category}" Value="danger"><Setter Property="Foreground" Value="{StaticResource Danger}"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding Category}" Value="warning"><Setter Property="Foreground" Value="{StaticResource Warning}"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.Resources>
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="Eylem" Width="230">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource AuditChip}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Icons}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0" Style="{StaticResource AuditChipText}"/>
+                                                        <TextBlock Text="{Binding ActionLabel}" VerticalAlignment="Center" FontWeight="SemiBold" Style="{StaticResource AuditChipText}"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Zaman" Binding="{Binding Time}" Width="160">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                <Setter Property="FontFamily" Value="{StaticResource Mono}"/>
+                                                <Setter Property="Foreground" Value="{StaticResource TextDim}"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Kullanıcı" Binding="{Binding User}" Width="140"/>
+                                    <DataGridTextColumn Header="Kampanya" Binding="{Binding Campaign}" Width="130"/>
+                                    <DataGridTextColumn Header="Ayrıntı" Binding="{Binding Detail}" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                <Setter Property="Foreground" Value="{StaticResource TextDim}"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                                <Setter Property="ToolTip" Value="{Binding Detail}"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
                     </DockPanel>
                 </TabItem>
             </TabControl>
