@@ -96,6 +96,13 @@ try {
     Start-Sleep -Milliseconds 2000
     [W]::SetForegroundWindow($h) | Out-Null
     Save-Shot $win (Join-Path $shots 'raporlar.png')
+    # Ayarlar: alt menüli görünüm
+    Select-El (Find-ByName $win 'Ayarlar' 4000)
+    Start-Sleep -Milliseconds 1000
+    try { Select-El (Find-ByName $win 'Güvenlik önlemleri' 3000) } catch {}
+    Start-Sleep -Milliseconds 900
+    [W]::SetForegroundWindow($h) | Out-Null
+    Save-Shot $win (Join-Path $shots 'ayarlar.png')
     Write-Host "Ekran görüntüleri: $shots"
 }
 finally {

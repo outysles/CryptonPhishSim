@@ -23,6 +23,14 @@ public sealed class NullToVisConverter : IValueConverter
     public object ConvertBack(object value, Type t, object p, CultureInfo c) => throw new NotSupportedException();
 }
 
+/// <summary>Seçili indeks, parametredeki indekse eşitse Visible; değilse Collapsed (ayarlar alt menüleri için).</summary>
+public sealed class IndexEqualsConverter : IValueConverter
+{
+    public object Convert(object value, Type t, object p, CultureInfo c) =>
+        value is int i && int.TryParse(p?.ToString(), out var target) && i == target ? Visibility.Visible : Visibility.Collapsed;
+    public object ConvertBack(object value, Type t, object p, CultureInfo c) => throw new NotSupportedException();
+}
+
 public sealed class EnumEqualsConverter : IValueConverter
 {
     public object Convert(object value, Type t, object p, CultureInfo c) => value?.ToString() == p?.ToString();

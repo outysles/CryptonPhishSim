@@ -381,81 +381,102 @@
 
                 <!-- AYARLAR -->
                 <TabItem Header="Ayarlar">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <Grid Margin="6">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <Border Style="{StaticResource SectionCard}">
-                                    <StackPanel>
-                                        <TextBlock Text="SMTP (kurum posta sunucusu)" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                                            <StackPanel><TextBlock Text="Sunucu" Style="{StaticResource Label}"/><TextBox Text="{Binding SmtpHost, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
-                                            <StackPanel Grid.Column="2"><TextBlock Text="Port" Style="{StaticResource Label}"/><TextBox Text="{Binding SmtpPort, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
-                                        </Grid>
-                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                            <CheckBox Content="STARTTLS" IsChecked="{Binding SmtpStartTls}" Margin="0,0,16,0"/>
-                                            <CheckBox Content="SSL" IsChecked="{Binding SmtpSsl}" Margin="0,0,16,0"/>
-                                            <CheckBox Content="Kimlik doğrulama" IsChecked="{Binding SmtpAuth}"/>
-                                        </StackPanel>
-                                        <TextBlock Text="Kullanıcı adı" Style="{StaticResource Label}"/>
-                                        <TextBox Text="{Binding SmtpUser, UpdateSourceTrigger=PropertyChanged}"/>
-                                        <TextBlock Text="Parola (DPAPI ile şifrelenir; boş bırakırsanız değişmez)" Style="{StaticResource Label}"/>
-                                        <PasswordBox x:Name="SmtpPasswordBox"/>
-                                    </StackPanel>
-                                </Border>
-                                <Border Style="{StaticResource SectionCard}">
-                                    <StackPanel>
-                                        <TextBlock Text="Takip sunucusu adresi" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
-                                        <TextBlock Text="Temel adres (bağlantı/piksel URL'leri bununla üretilir)" Style="{StaticResource Label}"/>
-                                        <TextBox Text="{Binding BaseUrl, UpdateSourceTrigger=PropertyChanged}"/>
-                                        <Grid Margin="0,0,0,0">
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                                            <StackPanel><TextBlock Text="Dinleme adresi" Style="{StaticResource Label}"/><TextBox Text="{Binding ListenHost, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
-                                            <StackPanel Grid.Column="2"><TextBlock Text="Port" Style="{StaticResource Label}"/><TextBox Text="{Binding ListenPort, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
-                                        </Grid>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <Border Style="{StaticResource SectionCard}">
-                                    <StackPanel>
-                                        <TextBlock Text="Güvenlik önlemleri" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
-                                        <CheckBox Content="Kampanya öncesi yazılı yetki kaydı zorunlu" IsChecked="{Binding RequireAuthorization}"/>
-                                        <CheckBox Content="Alan adı allowlist zorunlu (kurum dışı/ücretsiz engellenir)" IsChecked="{Binding EnforceDomainAllowlist}" Margin="0,6,0,0"/>
-                                        <TextBlock Text="Kurum alan adları (her satır bir alan adı)" Style="{StaticResource Label}"/>
-                                        <TextBox Text="{Binding CompanyDomainsText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="70" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="{StaticResource Mono}"/>
-                                        <TextBlock Text="Holding şirketleri (her satır bir şirket)" Style="{StaticResource Label}"/>
-                                        <TextBox Text="{Binding CompaniesText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="60" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
-                                        <TextBlock Text="Dakikada en fazla gönderim (hız sınırı)" Style="{StaticResource Label}"/>
-                                        <TextBox Text="{Binding MaxPerMinute, UpdateSourceTrigger=PropertyChanged}" Width="100" HorizontalAlignment="Left"/>
-                                        <TextBlock Text="AD şirket özniteliği (ör. company veya ou:...)" Style="{StaticResource Label}"/>
-                                        <TextBox Text="{Binding AdCompanyAttribute, UpdateSourceTrigger=PropertyChanged}" Width="200" HorizontalAlignment="Left"/>
-                                    </StackPanel>
-                                </Border>
-                                <Border Style="{StaticResource SectionCard}">
-                                    <StackPanel>
-                                        <TextBlock Text="İletişim (eğitim sayfası)" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
-                                        <TextBlock Text="BT / Güvenlik iletişim" Style="{StaticResource Label}"/>
-                                        <TextBox Text="{Binding ItContact, UpdateSourceTrigger=PropertyChanged}"/>
-                                        <TextBlock Text="İK iletişim" Style="{StaticResource Label}"/>
-                                        <TextBox Text="{Binding HrContact, UpdateSourceTrigger=PropertyChanged}"/>
-                                    </StackPanel>
-                                </Border>
-                                <Border Style="{StaticResource SectionCard}">
-                                    <StackPanel>
-                                        <TextBlock Text="Veri ve denetim" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
-                                        <DockPanel>
-                                            <Button DockPanel.Dock="Right" Content="Klasörü aç" Command="{Binding OpenDataDirCommand}" Margin="8,0,0,0"/>
-                                            <TextBox Text="{Binding DataDir, Mode=OneWay}" IsReadOnly="True" FontFamily="{StaticResource Mono}"/>
-                                        </DockPanel>
-                                        <TextBlock Style="{StaticResource Hint}" Text="Veriler yalnızca bu bilgisayarda tutulur. Telemetri yoktur. Klasör CRYPTON_PHISH_DATA_DIR ile değiştirilebilir."/>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                            <Button Grid.ColumnSpan="3" Content="Ayarları kaydet" Command="{Binding SaveSettingsCommand}" Click="SaveSettings_Click" Style="{StaticResource AccentButton}" HorizontalAlignment="Left" Margin="0,2,0,0" VerticalAlignment="Bottom"/>
+                    <DockPanel Margin="6">
+                        <!-- Alt menüler (SMTP, Takip sunucusu, Güvenlik, İletişim, Veri ve denetim) -->
+                        <Grid DockPanel.Dock="Left" Width="210" Margin="0,0,12,0">
+                            <ListBox x:Name="SettingsNav" SelectedIndex="0">
+                                <ListBoxItem>SMTP</ListBoxItem>
+                                <ListBoxItem>Takip sunucusu</ListBoxItem>
+                                <ListBoxItem>Güvenlik önlemleri</ListBoxItem>
+                                <ListBoxItem>İletişim</ListBoxItem>
+                                <ListBoxItem>Veri ve denetim</ListBoxItem>
+                            </ListBox>
                         </Grid>
-                    </ScrollViewer>
+
+                        <!-- Alt sayfalar: seçili alt menüye göre tek kart gösterilir -->
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <Grid>
+                                    <!-- SMTP -->
+                                    <Border Style="{StaticResource SectionCard}" Visibility="{Binding SelectedIndex, ElementName=SettingsNav, Converter={StaticResource IndexEquals}, ConverterParameter=0}">
+                                        <StackPanel>
+                                            <TextBlock Text="SMTP (kurum posta sunucusu)" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                                <StackPanel><TextBlock Text="Sunucu" Style="{StaticResource Label}"/><TextBox Text="{Binding SmtpHost, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                                <StackPanel Grid.Column="2"><TextBlock Text="Port" Style="{StaticResource Label}"/><TextBox Text="{Binding SmtpPort, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                            </Grid>
+                                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                <CheckBox Content="STARTTLS" IsChecked="{Binding SmtpStartTls}" Margin="0,0,16,0"/>
+                                                <CheckBox Content="SSL" IsChecked="{Binding SmtpSsl}" Margin="0,0,16,0"/>
+                                                <CheckBox Content="Kimlik doğrulama" IsChecked="{Binding SmtpAuth}"/>
+                                            </StackPanel>
+                                            <TextBlock Text="Kullanıcı adı" Style="{StaticResource Label}"/>
+                                            <TextBox Text="{Binding SmtpUser, UpdateSourceTrigger=PropertyChanged}"/>
+                                            <TextBlock Text="Parola (DPAPI ile şifrelenir; boş bırakırsanız değişmez)" Style="{StaticResource Label}"/>
+                                            <PasswordBox x:Name="SmtpPasswordBox"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Takip sunucusu -->
+                                    <Border Style="{StaticResource SectionCard}" Visibility="{Binding SelectedIndex, ElementName=SettingsNav, Converter={StaticResource IndexEquals}, ConverterParameter=1}">
+                                        <StackPanel>
+                                            <TextBlock Text="Takip sunucusu adresi" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="Temel adres (bağlantı/piksel URL'leri bununla üretilir)" Style="{StaticResource Label}"/>
+                                            <TextBox Text="{Binding BaseUrl, UpdateSourceTrigger=PropertyChanged}"/>
+                                            <Grid Margin="0,0,0,0">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                                <StackPanel><TextBlock Text="Dinleme adresi" Style="{StaticResource Label}"/><TextBox Text="{Binding ListenHost, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                                <StackPanel Grid.Column="2"><TextBlock Text="Port" Style="{StaticResource Label}"/><TextBox Text="{Binding ListenPort, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Güvenlik önlemleri -->
+                                    <Border Style="{StaticResource SectionCard}" Visibility="{Binding SelectedIndex, ElementName=SettingsNav, Converter={StaticResource IndexEquals}, ConverterParameter=2}">
+                                        <StackPanel>
+                                            <TextBlock Text="Güvenlik önlemleri" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                            <CheckBox Content="Kampanya öncesi yazılı yetki kaydı zorunlu" IsChecked="{Binding RequireAuthorization}"/>
+                                            <CheckBox Content="Alan adı allowlist zorunlu (kurum dışı/ücretsiz engellenir)" IsChecked="{Binding EnforceDomainAllowlist}" Margin="0,6,0,0"/>
+                                            <TextBlock Text="Kurum alan adları (her satır bir alan adı)" Style="{StaticResource Label}"/>
+                                            <TextBox Text="{Binding CompanyDomainsText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="70" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="{StaticResource Mono}"/>
+                                            <TextBlock Text="Holding şirketleri (her satır bir şirket)" Style="{StaticResource Label}"/>
+                                            <TextBox Text="{Binding CompaniesText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="60" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                                            <TextBlock Text="Dakikada en fazla gönderim (hız sınırı)" Style="{StaticResource Label}"/>
+                                            <TextBox Text="{Binding MaxPerMinute, UpdateSourceTrigger=PropertyChanged}" Width="100" HorizontalAlignment="Left"/>
+                                            <TextBlock Text="AD şirket özniteliği (ör. company veya ou:...)" Style="{StaticResource Label}"/>
+                                            <TextBox Text="{Binding AdCompanyAttribute, UpdateSourceTrigger=PropertyChanged}" Width="200" HorizontalAlignment="Left"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- İletişim -->
+                                    <Border Style="{StaticResource SectionCard}" Visibility="{Binding SelectedIndex, ElementName=SettingsNav, Converter={StaticResource IndexEquals}, ConverterParameter=3}">
+                                        <StackPanel>
+                                            <TextBlock Text="İletişim (eğitim sayfası)" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="BT / Güvenlik iletişim" Style="{StaticResource Label}"/>
+                                            <TextBox Text="{Binding ItContact, UpdateSourceTrigger=PropertyChanged}"/>
+                                            <TextBlock Text="İK iletişim" Style="{StaticResource Label}"/>
+                                            <TextBox Text="{Binding HrContact, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Veri ve denetim -->
+                                    <Border Style="{StaticResource SectionCard}" Visibility="{Binding SelectedIndex, ElementName=SettingsNav, Converter={StaticResource IndexEquals}, ConverterParameter=4}">
+                                        <StackPanel>
+                                            <TextBlock Text="Veri ve denetim" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="Klasörü aç" Command="{Binding OpenDataDirCommand}" Margin="8,0,0,0"/>
+                                                <TextBox Text="{Binding DataDir, Mode=OneWay}" IsReadOnly="True" FontFamily="{StaticResource Mono}"/>
+                                            </DockPanel>
+                                            <TextBlock Style="{StaticResource Hint}" Text="Veriler yalnızca bu bilgisayarda tutulur. Telemetri yoktur. Klasör CRYPTON_PHISH_DATA_DIR ile değiştirilebilir."/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </ScrollViewer>
+                            <Button Grid.Row="1" Content="Ayarları kaydet" Command="{Binding SaveSettingsCommand}" Click="SaveSettings_Click" Style="{StaticResource AccentButton}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                        </Grid>
+                    </DockPanel>
                 </TabItem>
 
                 <!-- DENETİM -->
