@@ -1,4 +1,8 @@
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Net;
+using System.Runtime.Versioning;
 
 namespace Crypton.PhishSim.Core;
 
@@ -10,6 +14,68 @@ public static class Pages
     /// <summary>1x1 saydam PNG (takip pikseli).</summary>
     public static byte[] PixelPng { get; } = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M8AAAMBAQDJ/pLvAAAAAElFTkSuQmCC");
+
+    /// <summary>Markalı e-posta başlık/logo bandı (PNG). Gerçek bir kurumsal e-posta başlığı görünümü verir.</summary>
+    [SupportedOSPlatform("windows")]
+    public static byte[] BrandBanner(string brand, string hexColor)
+    {
+        const int w = 600, h = 84;
+        var color = ParseColor(hexColor, Color.FromArgb(0, 103, 184));
+        using var bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        using var g = Graphics.FromImage(bmp);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+
+        // Degrade başlık bandı
+        using (var brush = new LinearGradientBrush(new Rectangle(0, 0, w, h), color, Darken(color, 0.78f), 0f))
+            g.FillRectangle(brush, 0, 0, w, h);
+
+        // Yuvarlak baş harf rozeti
+        var initials = Initials(brand);
+        var badge = new Rectangle(24, 18, 48, 48);
+        using (var bb = new SolidBrush(Color.FromArgb(60, 255, 255, 255)))
+            g.FillEllipse(bb, badge);
+        using (var pen = new Pen(Color.FromArgb(150, 255, 255, 255), 1.5f))
+            g.DrawEllipse(pen, badge);
+        using (var bf = new Font("Segoe UI", 16, FontStyle.Bold, GraphicsUnit.Pixel))
+        using (var wbrush = new SolidBrush(Color.White))
+        {
+            var sz = g.MeasureString(initials, bf);
+            g.DrawString(initials, bf, wbrush, badge.X + (badge.Width - sz.Width) / 2, badge.Y + (badge.Height - sz.Height) / 2);
+        }
+
+        // Marka adı
+        using (var nf = new Font("Segoe UI Semibold", 22, FontStyle.Bold, GraphicsUnit.Pixel))
+        using (var wbrush = new SolidBrush(Color.White))
+            g.DrawString(brand, nf, wbrush, 88, 28);
+
+        using var ms = new MemoryStream();
+        bmp.Save(ms, ImageFormat.Png);
+        return ms.ToArray();
+    }
+
+    private static string Initials(string brand)
+    {
+        var parts = brand.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return "•";
+        var s = parts[0][..1];
+        if (parts.Length > 1) s += parts[1][..1];
+        return s.ToUpperInvariant();
+    }
+
+    private static Color ParseColor(string hex, Color fallback)
+    {
+        try
+        {
+            hex = hex.TrimStart('#');
+            if (hex.Length == 6)
+                return Color.FromArgb(Convert.ToInt32(hex[..2], 16), Convert.ToInt32(hex.Substring(2, 2), 16), Convert.ToInt32(hex.Substring(4, 2), 16));
+        }
+        catch { }
+        return fallback;
+    }
+
+    private static Color Darken(Color c, float f) => Color.FromArgb(c.A, (int)(c.R * f), (int)(c.G * f), (int)(c.B * f));
 
     private const string Style =
         "body{font-family:Segoe UI,Arial,sans-serif;background:#f3f3f3;margin:0;color:#1a1a1a}" +

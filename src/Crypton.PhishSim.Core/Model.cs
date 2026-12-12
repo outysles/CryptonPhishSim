@@ -87,6 +87,8 @@ public sealed class Template
     /// <summary>Sahte giriş sayfası başlığı (ör. "Microsoft 365 oturum açma").</summary>
     public string FakePageTitle { get; set; } = "";
     public string FakePageBrand { get; set; } = "";
+    /// <summary>Marka rengi (başlık bandı, buton ve logo için). HTML hex.</summary>
+    public string BrandColor { get; set; } = "#0067b8";
     /// <summary>Eğitim sayfasında gösterilecek, bu e-postadaki kırmızı bayraklar.</summary>
     public List<string> RedFlags { get; set; } = [];
     public bool BuiltIn { get; set; }

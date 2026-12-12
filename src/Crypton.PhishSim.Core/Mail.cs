@@ -10,6 +10,7 @@ public static class Links
     public static string Click(string baseUrl, string token) => $"{Base(baseUrl)}/c/{token}";
     public static string Submit(string baseUrl, string token) => $"{Base(baseUrl)}/s/{token}";
     public static string Education(string baseUrl, string token) => $"{Base(baseUrl)}/e/{token}";
+    public static string Logo(string baseUrl, string token) => $"{Base(baseUrl)}/img/{token}/l.png";
 }
 
 public sealed record BuiltMessage(string FromName, string FromAddress, string ToName, string ToAddress, string Subject, string HtmlBody);
@@ -21,9 +22,10 @@ public static class MailBuilder
     {
         var link = Links.Click(baseUrl, r.Token);
         var pixel = Links.Pixel(baseUrl, r.Token);
+        var logo = Links.Logo(baseUrl, r.Token);
         var name = string.IsNullOrWhiteSpace(r.Name) ? "Değerli kullanıcı" : r.Name;
 
-        var body = Merge(t.HtmlBody, name, link, pixel);
+        var body = Merge(t.HtmlBody, name, link, pixel).Replace("{{logo}}", logo);
         if (!body.Contains(pixel))
             body += $"\n<img src=\"{WebUtility.HtmlEncode(pixel)}\" width=\"1\" height=\"1\" alt=\"\" style=\"display:none\">";
 
@@ -38,8 +40,9 @@ public static class MailBuilder
         .Replace("{{pixel}}", pixel);
 
     private static string WrapHtml(string title, string inner) =>
-        $"<!DOCTYPE html><html lang=\"tr\"><head><meta charset=\"utf-8\"><title>{WebUtility.HtmlEncode(title)}</title></head>" +
-        "<body style=\"font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1a1a1a;line-height:1.5\">" +
+        $"<!DOCTYPE html><html lang=\"tr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+        $"<title>{WebUtility.HtmlEncode(title)}</title></head>" +
+        "<body style=\"margin:0;padding:0;background:#f2f4f7;font-family:Segoe UI,Arial,sans-serif;color:#1a1a1a\">" +
         inner + "</body></html>";
 }
 

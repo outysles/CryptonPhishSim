@@ -60,6 +60,21 @@ public sealed class PhishWebServer(CampaignService service)
             return Results.Bytes(Pages.PixelPng, "image/png");
         });
 
+        // Markalı başlık/logo görseli: yüklenmesi de "açıldı" sayılır
+        app.MapGet("/img/{token}/{file}", (string token, string file) =>
+        {
+            service.Record(token, EventKind.Acildi);
+            var res = service.Resolve(token);
+            var tpl = res != null ? TemplateFor(res.Value.Campaign) : null;
+            if (tpl != null && OperatingSystem.IsWindows())
+            {
+                var brand = string.IsNullOrWhiteSpace(tpl.FromName) ? (string.IsNullOrWhiteSpace(tpl.FakePageBrand) ? "Bildirim" : tpl.FakePageBrand) : tpl.FromName;
+                try { return Results.Bytes(Pages.BrandBanner(brand, tpl.BrandColor), "image/png"); }
+                catch { /* görsel üretilemezse piksele düş */ }
+            }
+            return Results.Bytes(Pages.PixelPng, "image/png");
+        });
+
         // Tıklama bağlantısı: tıklandı olayı + sahte giriş formu
         app.MapGet("/c/{token}", (string token) =>
         {
@@ -77,6 +92,17 @@ public sealed class PhishWebServer(CampaignService service)
             if (request.HasFormContentType) _ = await request.ReadFormAsync();
             service.HandleFormSubmit(token);
             return Results.Redirect(Links.Education(settings.BaseUrl, token));
+        });
+
+        // E-posta önizleme: bir alıcının alacağı tam HTML e-postayı tarayıcıda gösterir (takip kaydı yapmaz)
+        app.MapGet("/preview/{token}", (string token, HttpRequest request) =>
+        {
+            var res = service.Resolve(token);
+            if (res == null) return Results.NotFound();
+            var tpl = TemplateFor(res.Value.Campaign) ?? new Template();
+            var self = $"{request.Scheme}://{request.Host}";
+            var msg = MailBuilder.Build(tpl, res.Value.Recipient, self);
+            return Results.Content(msg.HtmlBody, "text/html; charset=utf-8");
         });
 
         // Eğitim sayfası
