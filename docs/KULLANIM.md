@@ -46,7 +46,7 @@ kimlerin **açtığını / tıkladığını / sahte forma veri girdiğini** öl�
    - **Kurum alan adlarını** ve **holding şirketlerini** tanımlayın. Güvenlik önlemlerini kontrol edin.
    - **Ayarları kaydet.**
 2. **Şablonlar** sekmesi: Yerleşik Türkçe şablonlardan birini seçin (kargo, BT parola, İK bordro, M365) veya
-   yeni şablon oluşturun. **E-posta / sahte sayfa / eğitim sayfası** önizlemelerini kontrol edin.
+   yeni şablon oluşturun. **E-posta / sahte sayfa** önizlemelerini kontrol edin.
 3. **Kampanyalar** sekmesi: **+ Yeni kampanya** ile oluşturun, şablonu seçin.
 4. **Alıcılar** sekmesi: **CSV içe aktar** (sütunlar: `ad, e-posta, şirket, departman`). Allowlist durumu
    her satırda gösterilir.
@@ -65,8 +65,10 @@ kimlerin **açtığını / tıkladığını / sahte forma veri girdiğini** öl�
 CryptonPhishSim.exe --serve --host 0.0.0.0 --port 8080
 ```
 
-Uç noktalar: `/p/{jeton}.png` (piksel), `/c/{jeton}` (tıklama + sahte form), `/s/{jeton}` (form gönderimi →
-eğitim), `/e/{jeton}` (eğitim sayfası).
+Uç noktalar: `/p/{jeton}.png` (piksel), `/img/{jeton}/l.png` (markalı başlık görseli), `/c/{jeton}`
+(tıklama + sahte form), `/s/{jeton}` (form gönderimi → nötr sayfa), `/preview/{jeton}` (e-posta önizleme).
+Kullanıcıların bilgilendirilmesi, testten sonra gönderilen **bilgilendirme/eğitim e-postası** ile yapılır
+(Raporlar sekmesindeki "Bilgilendirme gönder").
 
 ---
 
@@ -78,8 +80,9 @@ yüzdeler, huni, **şirket ve departman kırılımı**, tekrar eden kişiler, t�
 
 ## Mail Analyzer ilişkisi
 
-Eğitim sayfası, e-postadaki kırmızı bayrakları (uyumsuz gönderen, şüpheli bağlantı, aciliyet vb.) açıklar;
-bu ipuçları şablondan türetilir. Aynı aile araç olan **Crypton Mail Analyzer** şüpheli e-postaları ayrıntılı çözer.
+Testten sonra gönderilen bilgilendirme e-postası, e-postadaki kırmızı bayrakları (uyumsuz gönderen, şüpheli
+bağlantı, aciliyet vb.) hatırlatır; bu ipuçları şablonda tanımlanır. Aynı aile araç olan **Crypton Mail Analyzer**
+şüpheli e-postaları ayrıntılı çözer.
 
 ## Veri konumu
 

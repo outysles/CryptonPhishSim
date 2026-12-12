@@ -430,11 +430,9 @@ public class WebServerTests : IDisposable
                 ["eposta"] = "ali@sirket.local", ["parola"] = secret,
             });
             var submit = await http.PostAsync($"/s/{r.Token}", form);
-            Assert.Equal(System.Net.HttpStatusCode.Redirect, submit.StatusCode);
-            Assert.Contains("/e/", submit.Headers.Location!.ToString());
-
-            var edu = await http.GetStringAsync($"/e/{r.Token}");
-            Assert.Contains("farkındalık testi", edu);
+            submit.EnsureSuccessStatusCode();
+            var submitBody = await submit.Content.ReadAsStringAsync();
+            Assert.DoesNotContain("farkındalık", submitBody); // nötr sayfa testi açık etmez
 
             var m = CampaignMetrics.Compute(svc.Get(c.Id)!);
             Assert.Equal(1, m.Opened);

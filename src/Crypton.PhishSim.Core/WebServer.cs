@@ -85,13 +85,13 @@ public sealed class PhishWebServer(CampaignService service)
             return Results.Content(Pages.FakeLogin(tpl, token, settings.BaseUrl), "text/html; charset=utf-8");
         });
 
-        // Form gönderimi: girilen değerler atılır, yalnızca "veri girildi" olayı kaydedilir, eğitime yönlendirilir
+        // Form gönderimi: girilen değerler atılır, yalnızca "veri girildi" olayı kaydedilir, nötr sayfa gösterilir
         app.MapPost("/s/{token}", async (string token, HttpRequest request) =>
         {
             // Formu oku ama DEĞERLERİ KULLANMA/SAKLAMA — anında at.
             if (request.HasFormContentType) _ = await request.ReadFormAsync();
             service.HandleFormSubmit(token);
-            return Results.Redirect(Links.Education(settings.BaseUrl, token));
+            return Results.Content(Pages.Submitted(), "text/html; charset=utf-8");
         });
 
         // E-posta önizleme: bir alıcının alacağı tam HTML e-postayı tarayıcıda gösterir (takip kaydı yapmaz)
@@ -105,13 +105,5 @@ public sealed class PhishWebServer(CampaignService service)
             return Results.Content(msg.HtmlBody, "text/html; charset=utf-8");
         });
 
-        // Eğitim sayfası
-        app.MapGet("/e/{token}", (string token) =>
-        {
-            var res = service.Resolve(token);
-            var tpl = res != null ? TemplateFor(res.Value.Campaign) : null;
-            tpl ??= new Template();
-            return Results.Content(Pages.Education(tpl, settings), "text/html; charset=utf-8");
-        });
     }
 }

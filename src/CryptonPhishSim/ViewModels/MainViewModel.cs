@@ -47,7 +47,6 @@ public sealed class MainViewModel : ObservableObject
         SaveTemplateCommand = new RelayCommand(SaveTemplate, () => SelectedTemplate != null);
         PreviewEmailCommand = new RelayCommand(PreviewEmail, () => SelectedTemplate != null);
         PreviewFakePageCommand = new RelayCommand(PreviewFakePage, () => SelectedTemplate != null);
-        PreviewEducationCommand = new RelayCommand(PreviewEducation, () => SelectedTemplate != null);
         SaveAuthorizationCommand = new RelayCommand(SaveAuthorization);
         TestSendCommand = new AsyncCommand(TestSendAsync, () => SelectedTemplate != null);
         StartCampaignCommand = new AsyncCommand(StartCampaignAsync, () => Selected != null && _sendCts == null);
@@ -198,7 +197,6 @@ public sealed class MainViewModel : ObservableObject
     public ICommand SaveTemplateCommand { get; }
     public ICommand PreviewEmailCommand { get; }
     public ICommand PreviewFakePageCommand { get; }
-    public ICommand PreviewEducationCommand { get; }
 
     private void NewTemplate()
     {
@@ -231,12 +229,6 @@ public sealed class MainViewModel : ObservableObject
     {
         if (SelectedTemplate is not { } t) return;
         OpenHtml(Pages.FakeLogin(t, DemoRecipient().Token, _settings.BaseUrl), "onizleme-form");
-    }
-
-    private void PreviewEducation()
-    {
-        if (SelectedTemplate is not { } t) return;
-        OpenHtml(Pages.Education(t, _settings), "onizleme-egitim");
     }
 
     // ---------- Gönderim + Yetki ----------
