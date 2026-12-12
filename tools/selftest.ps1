@@ -114,6 +114,11 @@ try {
     Start-Sleep -Milliseconds 2000
     [W]::SetForegroundWindow($h) | Out-Null
     Save-Shot $win (Join-Path $shots 'raporlar.png')
+    # Şablonlar
+    Select-El (Find-ByName $win 'Şablonlar' 4000)
+    Start-Sleep -Milliseconds 1200
+    [W]::SetForegroundWindow($h) | Out-Null
+    Save-Shot $win (Join-Path $shots 'sablonlar.png')
     # Ayarlar: alt menüli görünüm
     Select-El (Find-ByName $win 'Ayarlar' 4000)
     Start-Sleep -Milliseconds 1000
