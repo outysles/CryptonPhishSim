@@ -97,30 +97,30 @@ Hesabınızın kilitlenmemesi ve e-posta erişiminizin kesilmemesi için parolan
         new()
         {
             Id = "tpl-bordro",
-            Name = "İK bordro / maaş",
+            Name = "İK bordro / maaş (HRWEB)",
             BuiltIn = true,
-            FromName = "İnsan Kaynakları",
-            FromAddress = "ik@sirket-bordro.com",
+            FromName = "HRWEB",
+            FromAddress = "bordro@hrweb-portal.com",
             Subject = "Bordronuz güncellendi — Aralık ödemesi",
-            FakePageTitle = "Bordro Portalı — Giriş",
-            FakePageBrand = "Bordro Portalı",
-            BrandColor = "#2f855a",
+            FakePageTitle = "HRWEB — Oturum açın",
+            FakePageBrand = "HRWEB",
+            BrandColor = "#0b6bcb",
             RedFlags =
             [
-                "Gönderen alan adı gerçek kuruma ait değil (sirket-bordro.com).",
+                "Gönderen alan adı gerçek HRWEB/kurum adresine ait değil (hrweb-portal.com).",
                 "Maaş/para ile ilgili merak uyandıran konu başlığı.",
-                "Harici bir portala giriş yapmanızı istiyor.",
-                "Beklenmeyen ek/bağlantı.",
+                "E-posta bağlantısı üzerinden HRWEB'e giriş yapmanızı istiyor (HRWEB'e her zaman adres çubuğundan girin).",
+                "Aciliyet ve beklenmeyen bildirim.",
             ],
-            HtmlBody = Shell("#2f855a",
+            HtmlBody = Shell("#0b6bcb",
                 """
 <p style="margin:0 0 14px">Sayın <b>{{ad}}</b>,</p>
-<p style="margin:0 0 14px">Aralık ayı bordronuz güncellenmiştir. Net ödeme tutarınızda <b>değişiklik</b> bulunmaktadır.
-Ayrıntıları görüntülemek için bordro portalına giriş yapın.</p>
+<p style="margin:0 0 14px">Aralık ayı bordronuz <b>HRWEB</b> üzerinde güncellenmiştir. Net ödeme tutarınızda
+<b>değişiklik</b> bulunmaktadır. Ayrıntıları görüntülemek için HRWEB hesabınıza giriş yapın.</p>
 <p style="margin:0">Dönem: <b>Aralık 2026</b> &nbsp;·&nbsp; Belge: <b>Bordro_2026_12.pdf</b></p>
 """,
-                "Bordromu görüntüle",
-                "İnsan Kaynakları · Bu e-posta gizlidir ve yalnızca ilgili çalışana yöneliktir."),
+                "HRWEB'de bordromu görüntüle",
+                "HRWEB İnsan Kaynakları Portalı · Bu e-posta gizlidir ve yalnızca ilgili çalışana yöneliktir."),
         },
         new()
         {
