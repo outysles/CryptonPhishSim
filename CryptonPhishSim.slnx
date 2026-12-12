@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Crypton.PhishSim.Core/Crypton.PhishSim.Core.csproj" />
+    <Project Path="src/CryptonPhishSim/CryptonPhishSim.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Crypton.PhishSim.Tests/Crypton.PhishSim.Tests.csproj" />
+  </Folder>
+</Solution>

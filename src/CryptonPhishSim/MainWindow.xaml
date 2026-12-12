@@ -1,0 +1,478 @@
+﻿<Window x:Class="Crypton.PhishSim.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="clr-namespace:Crypton.PhishSim.App.Services"
+        Title="Crypton Phish Sim"
+        Style="{StaticResource CryptonWindow}"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="1340" Height="860" MinWidth="1040" MinHeight="620"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="SectionCard" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Padding" Value="18,16"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
+        <Style x:Key="FunnelBar" TargetType="ProgressBar">
+            <Setter Property="Maximum" Value="100"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="Background" Value="{StaticResource Bg3}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Margin" Value="0,3"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <!-- Üst çubuk -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
+            <DockPanel LastChildFill="False">
+                <Image Source="{StaticResource LogoImage}" Width="28" Height="28" DockPanel.Dock="Left"/>
+                <TextBlock Text="CRYPTON" FontWeight="Bold" FontSize="15" VerticalAlignment="Center" Margin="10,0,0,0" DockPanel.Dock="Left"/>
+                <TextBlock Text="PHISH SIM" Foreground="{StaticResource TextDim}" FontSize="11" VerticalAlignment="Center" Margin="8,2,0,0" DockPanel.Dock="Left"/>
+                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{StaticResource Warning}" FontSize="12"
+                           Text="Yalnızca yazılı yetkiye dayanan kurum içi farkındalık testleri için."/>
+                <!-- Web sunucu durum göstergesi -->
+                <Border DockPanel.Dock="Right" Style="{StaticResource Chip}" Margin="0,0,16,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,6,0">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{StaticResource Danger}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ServerRunning}" Value="True"><Setter Property="Fill" Value="{StaticResource Accent}"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding ServerStatus}" FontSize="11.5" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </DockPanel>
+        </Border>
+
+        <!-- Durum çubuğu -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="14,6">
+            <TextBlock Text="{Binding Status}" Foreground="{StaticResource TextDim}" TextTrimming="CharacterEllipsis"/>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Kampanya listesi -->
+            <Border Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0" Padding="10">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="KAMPANYALAR" Style="{StaticResource Caption}" Margin="2,0,0,8"/>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <Button Content="+ Yeni kampanya" Command="{Binding NewCampaignCommand}" Margin="0,0,0,6"/>
+                        <Button Content="Kampanyayı sil" Command="{Binding DeleteCampaignCommand}" Style="{StaticResource GhostButton}"/>
+                    </StackPanel>
+                    <ListBox ItemsSource="{Binding Campaigns}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Kampanyalar">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="2,4">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock FontSize="11" Foreground="{StaticResource TextDim}">
+                                        <Run Text="{Binding Status, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Recipients.Count, Mode=OneWay}"/><Run Text=" alıcı"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <TabControl Grid.Column="1" SelectedIndex="{Binding SelectedTab}" Margin="10">
+
+                <!-- KAMPANYALAR -->
+                <TabItem Header="Kampanyalar">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="6">
+                            <Border Style="{StaticResource SectionCard}">
+                                <StackPanel>
+                                    <TextBlock Text="Seçili kampanya" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                    <TextBlock Text="{Binding Selected.Name}" Style="{StaticResource H1}"/>
+                                    <WrapPanel>
+                                        <StackPanel Margin="0,0,24,8"><TextBlock Text="Durum" Style="{StaticResource Label}"/><TextBlock Text="{Binding Selected.Status}" FontWeight="SemiBold"/></StackPanel>
+                                        <StackPanel Margin="0,0,24,8"><TextBlock Text="Oluşturma" Style="{StaticResource Label}"/><TextBlock Text="{Binding Selected.CreatedUtc, StringFormat=yyyy-MM-dd HH:mm}"/></StackPanel>
+                                        <StackPanel Margin="0,0,24,8"><TextBlock Text="Alıcı" Style="{StaticResource Label}"/><TextBlock Text="{Binding Selected.Recipients.Count}"/></StackPanel>
+                                        <StackPanel Margin="0,0,24,8"><TextBlock Text="Şablon" Style="{StaticResource Label}"/><TextBlock Text="{Binding SelectedTemplate.Name}"/></StackPanel>
+                                    </WrapPanel>
+                                    <TextBlock Style="{StaticResource Hint}" Text="Yeni kampanya oluşturun, Alıcılar sekmesinden liste yükleyin, Şablonlar'dan içeriği seçin, Gönderim'de yetki kaydını girip başlatın. Takip olayları yerleşik sunucu ile toplanır."/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SectionCard}">
+                                <StackPanel>
+                                    <TextBlock Text="Şablon seçimi" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                    <ComboBox ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" DisplayMemberPath="Name" Width="360" HorizontalAlignment="Left"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="Bu kampanyada kullanılacak oltalama şablonu. Her şablonun eşleşen sahte giriş sayfası ve eğitim sayfası vardır."/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ALICILAR -->
+                <TabItem Header="Alıcılar">
+                    <DockPanel Margin="6">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Left" Content="CSV içe aktar" Command="{Binding ImportCsvCommand}" Style="{StaticResource AccentButton}"/>
+                            <Button DockPanel.Dock="Left" Content="Seçiliyi kaldır" Command="{Binding RemoveRecipientCommand}" Style="{StaticResource GhostButton}"/>
+                            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{StaticResource TextDim}" FontSize="11.5"
+                                       Text="Allowlist: kurum dışı/ücretsiz adresler gönderimde engellenir. CSV sütunları: ad, e-posta, şirket, departman."/>
+                        </DockPanel>
+                        <DataGrid ItemsSource="{Binding Recipients}" SelectedItem="{Binding SelectedRecipient}" AutoGenerateColumns="False" IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Ad Soyad" Binding="{Binding Name}" Width="200"/>
+                                <DataGridTextColumn Header="E-posta" Binding="{Binding Email}" Width="240"/>
+                                <DataGridTextColumn Header="Şirket" Binding="{Binding Company}" Width="160"/>
+                                <DataGridTextColumn Header="Departman" Binding="{Binding Department}" Width="160"/>
+                                <DataGridTextColumn Header="Allowlist durumu" Binding="{Binding AllowStatus}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- ŞABLONLAR -->
+                <TabItem Header="Şablonlar">
+                    <Grid Margin="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Bottom" Content="+ Yeni şablon" Command="{Binding NewTemplateCommand}" Margin="0,8,0,0"/>
+                            <ListBox ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" DisplayMemberPath="Name"/>
+                        </DockPanel>
+                        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="12,0,0,0">
+                            <StackPanel DataContext="{Binding SelectedTemplate}">
+                                <TextBlock Text="Şablon adı" Style="{StaticResource Label}"/>
+                                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="64"/>
+                                <Grid Margin="0,0,0,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel><TextBlock Text="Gönderen adı" Style="{StaticResource Label}"/><TextBox Text="{Binding FromName, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                    <StackPanel Grid.Column="2"><TextBlock Text="Gönderen adresi" Style="{StaticResource Label}"/><TextBox Text="{Binding FromAddress, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                </Grid>
+                                <TextBlock Text="Konu  (birleştirme: {{ad}})" Style="{StaticResource Label}"/>
+                                <TextBox Text="{Binding Subject, UpdateSourceTrigger=PropertyChanged}" MaxLength="200"/>
+                                <TextBlock Text="HTML gövde  (birleştirme: {{ad}} {{link}} {{pixel}})" Style="{StaticResource Label}"/>
+                                <TextBox Text="{Binding HtmlBody, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="150" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="{StaticResource Mono}"/>
+                                <Grid Margin="0,4,0,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel><TextBlock Text="Sahte sayfa marka" Style="{StaticResource Label}"/><TextBox Text="{Binding FakePageBrand, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                    <StackPanel Grid.Column="2"><TextBlock Text="Sahte sayfa başlık" Style="{StaticResource Label}"/><TextBox Text="{Binding FakePageTitle, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                </Grid>
+                                <TextBlock Text="Sahte formda gösterilecek alanlar (girilen değerler ASLA saklanmaz)" Style="{StaticResource Label}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox Content="Ad Soyad" IsChecked="{Binding ShowNameField}" Margin="0,0,16,0"/>
+                                    <CheckBox Content="E-posta" IsChecked="{Binding ShowEmailField}" Margin="0,0,16,0"/>
+                                    <CheckBox Content="Parola" IsChecked="{Binding ShowPasswordField}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="12,0,0,0">
+                            <Border Style="{StaticResource Divider}" Margin="0,8"/>
+                            <TextBlock Text="Eğitim sayfası ipuçları (bu e-postadaki kırmızı bayraklar — her satır bir ipucu)" Style="{StaticResource Label}"/>
+                            <TextBox Text="{Binding RedFlagsText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="70" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button Content="Kaydet" Command="{Binding SaveTemplateCommand}" Style="{StaticResource AccentButton}"/>
+                                <Button Content="E-posta önizle" Command="{Binding PreviewEmailCommand}"/>
+                                <Button Content="Sahte sayfa önizle" Command="{Binding PreviewFakePageCommand}"/>
+                                <Button Content="Eğitim sayfası önizle" Command="{Binding PreviewEducationCommand}"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- GÖNDERİM -->
+                <TabItem Header="Gönderim">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid Margin="6">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="Yazılı yetki kaydı" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                        <TextBlock Text="{Binding AuthSummary}" TextWrapping="Wrap" Foreground="{StaticResource Warning}" Margin="0,0,0,8"/>
+                                        <TextBlock Text="Onaylayan (ör. CISO / İK yöneticisi)" Style="{StaticResource Label}"/>
+                                        <TextBox Text="{Binding ApproverName, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"/>
+                                        <TextBlock Text="Kapsam (hangi şirketler/çalışanlar)" Style="{StaticResource Label}"/>
+                                        <TextBox Text="{Binding AuthScope, UpdateSourceTrigger=PropertyChanged}" MaxLength="300"/>
+                                        <TextBlock Text="Not / referans (talep no vb.)" Style="{StaticResource Label}"/>
+                                        <TextBox Text="{Binding AuthNote, UpdateSourceTrigger=PropertyChanged}" MaxLength="500"/>
+                                        <Button Content="Yetki kaydını kaydet" Command="{Binding SaveAuthorizationCommand}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="Test gönderimi" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                        <TextBlock Text="Kendi adresinize test e-postası" Style="{StaticResource Label}"/>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Test gönder" Command="{Binding TestSendCommand}" Margin="8,0,0,0"/>
+                                            <TextBox Text="{Binding TestEmail, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="SMTP durumu" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                        <TextBlock TextWrapping="Wrap"><Run Text="Sunucu: "/><Run Text="{Binding SmtpHost, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=":"/><Run Text="{Binding SmtpPort, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Text="SMTP ayarları ve temel adres 'Ayarlar' sekmesindedir. Parola DPAPI ile şifrelenir." Style="{StaticResource Hint}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="Yerleşik takip sunucusu" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                        <TextBlock Text="{Binding ServerStatus}" Margin="0,0,0,8"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="Sunucuyu başlat" Command="{Binding StartServerCommand}" Style="{StaticResource AccentButton}"/>
+                                            <Button Content="Durdur" Command="{Binding StopServerCommand}" Style="{StaticResource GhostButton}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="Kampanyayı başlat" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                        <TextBlock Text="Yetki kaydı gereklidir (güvenlik önlemi açıkken). Gönderim hız sınırına uyar." Style="{StaticResource Hint}"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <Button Content="Gönderimi başlat" Command="{Binding StartCampaignCommand}" Style="{StaticResource AccentButton}" MinWidth="150"/>
+                                            <Button Content="Duraklat" Command="{Binding PauseCampaignCommand}" Style="{StaticResource DangerButton}" Margin="8,0,0,0"/>
+                                        </StackPanel>
+                                        <ProgressBar Value="{Binding Progress}" Maximum="100" Height="8" Margin="0,12,0,0" Foreground="{StaticResource Accent}" Background="{StaticResource Bg3}" BorderThickness="0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- RAPORLAR -->
+                <TabItem Header="Raporlar">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="6">
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Text="Şirket filtresi:" Margin="0,0,8,0"/>
+                                <ComboBox DockPanel.Dock="Left" Width="200" ItemsSource="{Binding CompanyFilter}" SelectedItem="{Binding SelectedCompany}"/>
+                                <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                    <Button Content="Yenile" Command="{Binding RefreshReportCommand}"/>
+                                    <Button Content="Markdown rapor" Command="{Binding ExportReportCommand}" CommandParameter="md"/>
+                                    <Button Content="HTML rapor" Command="{Binding ExportReportCommand}" CommandParameter="html" Style="{StaticResource AccentButton}"/>
+                                </WrapPanel>
+                            </DockPanel>
+
+                            <!-- KPI kartları -->
+                            <UniformGrid Rows="1" Margin="0,0,0,12">
+                                <Border Style="{StaticResource Card}" Padding="14" Margin="0,0,8,0"><StackPanel><TextBlock Text="{Binding FunnelTotal}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Accent}"/><TextBlock Text="Toplam alıcı" Foreground="{StaticResource TextDim}" FontSize="11.5"/></StackPanel></Border>
+                                <Border Style="{StaticResource Card}" Padding="14" Margin="0,0,8,0"><StackPanel><TextBlock Text="{Binding FunnelOpened}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Accent}"/><TextBlock Text="Açıldı" Foreground="{StaticResource TextDim}" FontSize="11.5"/></StackPanel></Border>
+                                <Border Style="{StaticResource Card}" Padding="14" Margin="0,0,8,0"><StackPanel><TextBlock Text="{Binding FunnelClicked}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Accent}"/><TextBlock Text="Tıklandı" Foreground="{StaticResource TextDim}" FontSize="11.5"/></StackPanel></Border>
+                                <Border Style="{StaticResource Card}" Padding="14" Margin="0,0,8,0"><StackPanel><TextBlock Text="{Binding FunnelData}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Danger}"/><TextBlock Text="Veri girildi" Foreground="{StaticResource TextDim}" FontSize="11.5"/></StackPanel></Border>
+                                <Border Style="{StaticResource Card}" Padding="14"><StackPanel><TextBlock Text="{Binding FunnelReported}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Accent}"/><TextBlock Text="Bildirildi" Foreground="{StaticResource TextDim}" FontSize="11.5"/></StackPanel></Border>
+                            </UniformGrid>
+
+                            <!-- Huni -->
+                            <Border Style="{StaticResource SectionCard}">
+                                <StackPanel>
+                                    <TextBlock Text="Huni (Gönderildi → Açıldı → Tıklandı → Veri girildi)" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                    <Grid><ProgressBar Style="{StaticResource FunnelBar}" Value="{Binding SentPct, Mode=OneWay}"/><TextBlock Margin="8,0" VerticalAlignment="Center" Foreground="{StaticResource AccentText}" FontWeight="SemiBold"><Run Text="Gönderildi: "/><Run Text="{Binding FunnelSent, Mode=OneWay}"/></TextBlock></Grid>
+                                    <Grid><ProgressBar Style="{StaticResource FunnelBar}" Value="{Binding OpenPct, Mode=OneWay}"/><TextBlock Margin="8,0" VerticalAlignment="Center" Foreground="{StaticResource AccentText}" FontWeight="SemiBold"><Run Text="Açıldı: "/><Run Text="{Binding FunnelOpened, Mode=OneWay}"/></TextBlock></Grid>
+                                    <Grid><ProgressBar Style="{StaticResource FunnelBar}" Value="{Binding ClickPct, Mode=OneWay}"/><TextBlock Margin="8,0" VerticalAlignment="Center" Foreground="{StaticResource AccentText}" FontWeight="SemiBold"><Run Text="Tıklandı: "/><Run Text="{Binding FunnelClicked, Mode=OneWay}"/></TextBlock></Grid>
+                                    <Grid><ProgressBar Style="{StaticResource FunnelBar}" Value="{Binding DataPct, Mode=OneWay}"/><TextBlock Margin="8,0" VerticalAlignment="Center" Foreground="{StaticResource AccentText}" FontWeight="SemiBold"><Run Text="Veri girildi: "/><Run Text="{Binding FunnelData, Mode=OneWay}"/></TextBlock></Grid>
+                                    <TextBlock Margin="0,8,0,0" Foreground="{StaticResource TextDim}"><Run Text="Ortalama tıklama süresi: "/><Run Text="{Binding TtcText, Mode=OneWay}"/></TextBlock>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Şirket karşılaştırması -->
+                            <Border Style="{StaticResource SectionCard}">
+                                <StackPanel>
+                                    <TextBlock Text="Şirket karşılaştırması (holding)" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                    <DataGrid ItemsSource="{Binding CompanyRows}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="220">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Şirket" Binding="{Binding Company}" Width="*"/>
+                                            <DataGridTextColumn Header="Alıcı" Binding="{Binding Total}" Width="70"/>
+                                            <DataGridTextColumn Header="Açıldı" Binding="{Binding Opened}" Width="70"/>
+                                            <DataGridTextColumn Header="Tıklandı" Binding="{Binding Clicked}" Width="80"/>
+                                            <DataGridTextColumn Header="Veri girildi" Binding="{Binding DataEntered}" Width="90"/>
+                                            <DataGridTextColumn Header="Tıklama %" Binding="{Binding ClickRate, StringFormat=0.0}" Width="90"/>
+                                            <DataGridTextColumn Header="Veri %" Binding="{Binding DataRate, StringFormat=0.0}" Width="80"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Departman + Tekrar edenler -->
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="Departman kırılımı (seçili şirket)" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                        <DataGrid ItemsSource="{Binding DeptRows}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="200">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Departman" Binding="{Binding Department}" Width="*"/>
+                                                <DataGridTextColumn Header="Alıcı" Binding="{Binding Total}" Width="60"/>
+                                                <DataGridTextColumn Header="Tıklandı" Binding="{Binding Clicked}" Width="75"/>
+                                                <DataGridTextColumn Header="Veri" Binding="{Binding DataEntered}" Width="60"/>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="Tekrar eden riskli kişiler (tüm kampanyalar)" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                        <DataGrid ItemsSource="{Binding RepeatList}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="200">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Ad" Binding="{Binding Name}" Width="*"/>
+                                                <DataGridTextColumn Header="Şirket" Binding="{Binding Department}" Width="110"/>
+                                                <DataGridTextColumn Header="Tıklama" Binding="{Binding CampaignsClicked}" Width="75"/>
+                                                <DataGridTextColumn Header="Veri" Binding="{Binding CampaignsDataEntered}" Width="60"/>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- Tıklayanlar -->
+                            <Border Style="{StaticResource SectionCard}">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock DockPanel.Dock="Left" Text="Tıklayan kişiler" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                                        <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                            <Button Content="CSV" Command="{Binding ExportListCommand}" CommandParameter="click"/>
+                                            <Button Content="Bilgilendirme gönder" Command="{Binding FollowUpCommand}" CommandParameter="click"/>
+                                        </WrapPanel>
+                                    </DockPanel>
+                                    <DataGrid ItemsSource="{Binding ClickedList}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="220">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Ad Soyad" Binding="{Binding Recipient.Name}" Width="*"/>
+                                            <DataGridTextColumn Header="E-posta" Binding="{Binding Recipient.Email}" Width="240"/>
+                                            <DataGridTextColumn Header="Şirket" Binding="{Binding Recipient.Company}" Width="140"/>
+                                            <DataGridTextColumn Header="Departman" Binding="{Binding Recipient.Department}" Width="140"/>
+                                            <DataGridTextColumn Header="Durum" Binding="{Binding StatusText}" Width="110"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Veri girenler -->
+                            <Border Style="{StaticResource SectionCard}">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock DockPanel.Dock="Left" Text="Veri giren kişiler" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                                        <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                            <Button Content="CSV" Command="{Binding ExportListCommand}" CommandParameter="data"/>
+                                            <Button Content="Bilgilendirme gönder" Command="{Binding FollowUpCommand}" CommandParameter="data" Style="{StaticResource AccentButton}"/>
+                                        </WrapPanel>
+                                    </DockPanel>
+                                    <DataGrid ItemsSource="{Binding DataList}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="220">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Ad Soyad" Binding="{Binding Recipient.Name}" Width="*"/>
+                                            <DataGridTextColumn Header="E-posta" Binding="{Binding Recipient.Email}" Width="240"/>
+                                            <DataGridTextColumn Header="Şirket" Binding="{Binding Recipient.Company}" Width="140"/>
+                                            <DataGridTextColumn Header="Departman" Binding="{Binding Recipient.Department}" Width="140"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- AYARLAR -->
+                <TabItem Header="Ayarlar">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid Margin="6">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="SMTP (kurum posta sunucusu)" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel><TextBlock Text="Sunucu" Style="{StaticResource Label}"/><TextBox Text="{Binding SmtpHost, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                            <StackPanel Grid.Column="2"><TextBlock Text="Port" Style="{StaticResource Label}"/><TextBox Text="{Binding SmtpPort, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                        </Grid>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <CheckBox Content="STARTTLS" IsChecked="{Binding SmtpStartTls}" Margin="0,0,16,0"/>
+                                            <CheckBox Content="SSL" IsChecked="{Binding SmtpSsl}" Margin="0,0,16,0"/>
+                                            <CheckBox Content="Kimlik doğrulama" IsChecked="{Binding SmtpAuth}"/>
+                                        </StackPanel>
+                                        <TextBlock Text="Kullanıcı adı" Style="{StaticResource Label}"/>
+                                        <TextBox Text="{Binding SmtpUser, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBlock Text="Parola (DPAPI ile şifrelenir; boş bırakırsanız değişmez)" Style="{StaticResource Label}"/>
+                                        <PasswordBox x:Name="SmtpPasswordBox"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="Takip sunucusu adresi" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                        <TextBlock Text="Temel adres (bağlantı/piksel URL'leri bununla üretilir)" Style="{StaticResource Label}"/>
+                                        <TextBox Text="{Binding BaseUrl, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <Grid Margin="0,0,0,0">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel><TextBlock Text="Dinleme adresi" Style="{StaticResource Label}"/><TextBox Text="{Binding ListenHost, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                            <StackPanel Grid.Column="2"><TextBlock Text="Port" Style="{StaticResource Label}"/><TextBox Text="{Binding ListenPort, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="Güvenlik önlemleri" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                        <CheckBox Content="Kampanya öncesi yazılı yetki kaydı zorunlu" IsChecked="{Binding RequireAuthorization}"/>
+                                        <CheckBox Content="Alan adı allowlist zorunlu (kurum dışı/ücretsiz engellenir)" IsChecked="{Binding EnforceDomainAllowlist}" Margin="0,6,0,0"/>
+                                        <TextBlock Text="Kurum alan adları (her satır bir alan adı)" Style="{StaticResource Label}"/>
+                                        <TextBox Text="{Binding CompanyDomainsText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="70" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="{StaticResource Mono}"/>
+                                        <TextBlock Text="Holding şirketleri (her satır bir şirket)" Style="{StaticResource Label}"/>
+                                        <TextBox Text="{Binding CompaniesText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="60" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                                        <TextBlock Text="Dakikada en fazla gönderim (hız sınırı)" Style="{StaticResource Label}"/>
+                                        <TextBox Text="{Binding MaxPerMinute, UpdateSourceTrigger=PropertyChanged}" Width="100" HorizontalAlignment="Left"/>
+                                        <TextBlock Text="AD şirket özniteliği (ör. company veya ou:...)" Style="{StaticResource Label}"/>
+                                        <TextBox Text="{Binding AdCompanyAttribute, UpdateSourceTrigger=PropertyChanged}" Width="200" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="İletişim (eğitim sayfası)" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                        <TextBlock Text="BT / Güvenlik iletişim" Style="{StaticResource Label}"/>
+                                        <TextBox Text="{Binding ItContact, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBlock Text="İK iletişim" Style="{StaticResource Label}"/>
+                                        <TextBox Text="{Binding HrContact, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="Veri ve denetim" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Klasörü aç" Command="{Binding OpenDataDirCommand}" Margin="8,0,0,0"/>
+                                            <TextBox Text="{Binding DataDir, Mode=OneWay}" IsReadOnly="True" FontFamily="{StaticResource Mono}"/>
+                                        </DockPanel>
+                                        <TextBlock Style="{StaticResource Hint}" Text="Veriler yalnızca bu bilgisayarda tutulur. Telemetri yoktur. Klasör CRYPTON_PHISH_DATA_DIR ile değiştirilebilir."/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <Button Grid.ColumnSpan="3" Content="Ayarları kaydet" Command="{Binding SaveSettingsCommand}" Click="SaveSettings_Click" Style="{StaticResource AccentButton}" HorizontalAlignment="Left" Margin="0,2,0,0" VerticalAlignment="Bottom"/>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- DENETİM -->
+                <TabItem Header="Denetim">
+                    <DockPanel Margin="6">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Left" Content="Yenile" Command="{Binding RefreshAuditCommand}"/>
+                            <TextBlock VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{StaticResource TextDim}" FontSize="11.5"
+                                       Text="Tüm kampanya eylemleri (oluştur / başlat / durdur / gönder / olay / dışa aktar) kim-ne zaman-ne olarak kaydedilir."/>
+                        </DockPanel>
+                        <ListBox ItemsSource="{Binding AuditLines}" FontFamily="{StaticResource Mono}" FontSize="11.5">
+                            <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </DockPanel>
+</Window>
+
