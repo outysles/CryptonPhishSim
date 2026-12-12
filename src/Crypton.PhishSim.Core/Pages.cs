@@ -104,11 +104,22 @@ public static class Pages
         if (t.ShowPasswordField)
             fields += "<label>Parola</label><input name=\"parola\" type=\"password\" autocomplete=\"off\" placeholder=\"••••••••\">";
 
+        // Logo: URL verilmişse görsel; yoksa baş harf rozeti + marka adı
+        var brandMark = string.IsNullOrWhiteSpace(t.FakePageLogoUrl)
+            ? $"<span class=\"badge\">{E(Initials(brand))}</span><span>{E(brand)}</span>"
+            : $"<img src=\"{E(t.FakePageLogoUrl)}\" alt=\"{E(brand)}\" style=\"height:30px;display:block\">";
+        var heading = string.IsNullOrWhiteSpace(t.FakePageHeading) ? "Oturum açın" : t.FakePageHeading;
+        var subtitle = string.IsNullOrWhiteSpace(t.FakePageSubtitle) ? $"{brand} hesabınızla devam edin" : t.FakePageSubtitle;
+        var buttonText = string.IsNullOrWhiteSpace(t.FakePageButtonText) ? "Giriş yap" : t.FakePageButtonText;
+
         var html = LoginTemplate
             .Replace("__COLOR__", color)
+            .Replace("__BRANDMARK__", brandMark)
             .Replace("__BRAND__", E(brand))
-            .Replace("__INIT__", E(Initials(brand)))
             .Replace("__TITLE__", E(title))
+            .Replace("__HEADING__", E(heading))
+            .Replace("__SUBTITLE__", E(subtitle))
+            .Replace("__BUTTON__", E(buttonText))
             .Replace("__FIELDS__", fields)
             .Replace("__ACTION__", E(Links.Submit(baseUrl, token)))
             .Replace("__YEAR__", DateTime.Now.Year.ToString());
@@ -146,18 +157,18 @@ button:hover{filter:brightness(.94)}
 .foot{text-align:center;color:#9aa0a6;font-size:12px;padding:22px}
 </style></head>
 <body>
-<div class="topbar"><span class="badge">__INIT__</span><span>__BRAND__</span></div>
+<div class="topbar">__BRANDMARK__</div>
 <div class="wrap">
   <div class="card">
-    <h1>Oturum açın</h1>
-    <div class="sub">__BRAND__ hesabınızla devam edin</div>
+    <h1>__HEADING__</h1>
+    <div class="sub">__SUBTITLE__</div>
     <form method="post" action="__ACTION__" autocomplete="off">
       __FIELDS__
       <div class="row">
         <label><input type="checkbox" style="width:auto;margin:0"> Beni hatırla</label>
         <a href="#">Parolanızı mı unuttunuz?</a>
       </div>
-      <button type="submit">Giriş yap</button>
+      <button type="submit">__BUTTON__</button>
     </form>
     <div class="secure">
       <svg viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5 3.8 9.7 9 11 5.2-1.3 9-6 9-11V5l-9-4zm0 10.9h7c-.5 3.9-3.1 7.3-7 8.4V12H5V6.3l7-3.1V11.9z"/></svg>

@@ -89,6 +89,15 @@ public sealed class Template
     public string FakePageBrand { get; set; } = "";
     /// <summary>Marka rengi (başlık bandı, buton ve logo için). HTML hex.</summary>
     public string BrandColor { get; set; } = "#0067b8";
+    // Sahte giriş sayfası içeriği (tamamen düzenlenebilir)
+    /// <summary>İsteğe bağlı logo görseli URL'si. Boşsa marka adı + baş harf rozeti gösterilir.</summary>
+    public string FakePageLogoUrl { get; set; } = "";
+    /// <summary>Giriş kartı başlığı (ör. "Oturum açın").</summary>
+    public string FakePageHeading { get; set; } = "Oturum açın";
+    /// <summary>Başlık altı açıklama. Boşsa "{marka} hesabınızla devam edin" kullanılır.</summary>
+    public string FakePageSubtitle { get; set; } = "";
+    /// <summary>Giriş butonu metni.</summary>
+    public string FakePageButtonText { get; set; } = "Giriş yap";
     /// <summary>Eğitim sayfasında gösterilecek, bu e-postadaki kırmızı bayraklar.</summary>
     public List<string> RedFlags { get; set; } = [];
     public bool BuiltIn { get; set; }

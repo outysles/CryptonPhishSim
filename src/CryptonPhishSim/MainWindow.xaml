@@ -260,8 +260,20 @@
                                 <Grid Margin="0,4,0,0">
                                     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                     <StackPanel><TextBlock Text="Sahte sayfa marka" Style="{StaticResource Label}"/><TextBox Text="{Binding FakePageBrand, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
-                                    <StackPanel Grid.Column="2"><TextBlock Text="Sahte sayfa başlık" Style="{StaticResource Label}"/><TextBox Text="{Binding FakePageTitle, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                    <StackPanel Grid.Column="2"><TextBlock Text="Sekme başlığı (title)" Style="{StaticResource Label}"/><TextBox Text="{Binding FakePageTitle, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
                                 </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel><TextBlock Text="Marka rengi (hex, ör. #0b6bcb)" Style="{StaticResource Label}"/><TextBox Text="{Binding BrandColor, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource Mono}"/></StackPanel>
+                                    <StackPanel Grid.Column="2"><TextBlock Text="Logo URL (boşsa marka adı + rozet)" Style="{StaticResource Label}"/><TextBox Text="{Binding FakePageLogoUrl, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel><TextBlock Text="Giriş kartı başlığı" Style="{StaticResource Label}"/><TextBox Text="{Binding FakePageHeading, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                    <StackPanel Grid.Column="2"><TextBlock Text="Buton metni" Style="{StaticResource Label}"/><TextBox Text="{Binding FakePageButtonText, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                                </Grid>
+                                <TextBlock Text="Giriş kartı alt metni (boşsa 'marka hesabınızla devam edin')" Style="{StaticResource Label}"/>
+                                <TextBox Text="{Binding FakePageSubtitle, UpdateSourceTrigger=PropertyChanged}"/>
                                 <TextBlock Text="Sahte formda gösterilecek alanlar (girilen değerler ASLA saklanmaz)" Style="{StaticResource Label}"/>
                                 <StackPanel Orientation="Horizontal">
                                     <CheckBox Content="Ad Soyad" IsChecked="{Binding ShowNameField}" Margin="0,0,16,0"/>
