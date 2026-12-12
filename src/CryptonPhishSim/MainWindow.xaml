@@ -139,8 +139,7 @@
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                             <Button DockPanel.Dock="Left" Content="CSV içe aktar" Command="{Binding ImportCsvCommand}" Style="{StaticResource AccentButton}"/>
                             <Button DockPanel.Dock="Left" Content="Seçiliyi kaldır" Command="{Binding RemoveRecipientCommand}" Style="{StaticResource GhostButton}"/>
-                            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{StaticResource TextDim}" FontSize="11.5"
-                                       Text="Allowlist: kurum dışı/ücretsiz adresler gönderimde engellenir. CSV sütunları: ad, e-posta, şirket, departman."/>
+                            <TextBlock/>
                         </DockPanel>
                         <DataGrid ItemsSource="{Binding Recipients}" SelectedItem="{Binding SelectedRecipient}" AutoGenerateColumns="False" IsReadOnly="True">
                             <DataGrid.Columns>
