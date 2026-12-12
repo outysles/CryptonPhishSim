@@ -109,16 +109,93 @@
                                     </DataGrid>
                                 </StackPanel>
                             </Border>
-                            <Border Style="{StaticResource SectionCard}">
+                            <Border Style="{StaticResource SectionCard}" Visibility="{Binding HasCampaign, Converter={StaticResource BoolToVis}}">
                                 <StackPanel>
-                                    <TextBlock Text="Seçili kampanya" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
-                                    <TextBlock Text="{Binding Selected.Name}" Style="{StaticResource H1}"/>
-                                    <WrapPanel>
-                                        <StackPanel Margin="0,0,24,8"><TextBlock Text="Durum" Style="{StaticResource Label}"/><TextBlock Text="{Binding Selected.Status}" FontWeight="SemiBold"/></StackPanel>
-                                        <StackPanel Margin="0,0,24,8"><TextBlock Text="Oluşturma" Style="{StaticResource Label}"/><TextBlock Text="{Binding Selected.CreatedUtc, StringFormat=yyyy-MM-dd HH:mm}"/></StackPanel>
-                                        <StackPanel Margin="0,0,24,8"><TextBlock Text="Alıcı" Style="{StaticResource Label}"/><TextBlock Text="{Binding Selected.Recipients.Count}"/></StackPanel>
-                                        <StackPanel Margin="0,0,24,8"><TextBlock Text="Şablon" Style="{StaticResource Label}"/><TextBlock Text="{Binding SelectedTemplate.Name}"/></StackPanel>
-                                    </WrapPanel>
+                                    <!-- Başlık: büyük isim + durum rozeti -->
+                                    <DockPanel Margin="0,0,0,16">
+                                        <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="12" Padding="12,5">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{StaticResource Bg3}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Selected.Status}" Value="Calisiyor"><Setter Property="Background" Value="{StaticResource AccentSoft}"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding Selected.Status}" Value="Tamamlandi"><Setter Property="Background" Value="{StaticResource AccentSoft}"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding Selected.Status}" Value="Durduruldu"><Setter Property="Background" Value="#22FFC04D"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,7,0">
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="Ellipse">
+                                                            <Setter Property="Fill" Value="{StaticResource TextDim}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Selected.Status}" Value="Calisiyor"><Setter Property="Fill" Value="{StaticResource Accent}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Selected.Status}" Value="Tamamlandi"><Setter Property="Fill" Value="{StaticResource Accent}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Selected.Status}" Value="Durduruldu"><Setter Property="Fill" Value="{StaticResource Warning}"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
+                                                <TextBlock Text="{Binding Selected.Status}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="SEÇİLİ KAMPANYA" Style="{StaticResource Caption}"/>
+                                            <TextBlock Text="{Binding Selected.Name}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Accent}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <!-- Metrik kutucukları -->
+                                    <UniformGrid Rows="1">
+                                        <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,10,0">
+                                            <StackPanel>
+                                                <TextBlock Text="&#xE787;" FontFamily="{StaticResource Icons}" FontSize="15" Foreground="{StaticResource TextDim}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="{Binding Selected.Recipients.Count}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Text}"/>
+                                                <TextBlock Text="Alıcı" Foreground="{StaticResource TextDim}" FontSize="11.5"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,10,0">
+                                            <StackPanel>
+                                                <TextBlock Text="&#xE715;" FontFamily="{StaticResource Icons}" FontSize="15" Foreground="{StaticResource TextDim}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="{Binding SelectedTemplate.Name}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="Şablon" Foreground="{StaticResource TextDim}" FontSize="11.5"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,10,0">
+                                            <StackPanel>
+                                                <TextBlock Text="&#xE787;" FontFamily="{StaticResource Icons}" FontSize="15" Foreground="{StaticResource TextDim}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="{Binding Selected.CreatedUtc, StringFormat=yyyy-MM-dd}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+                                                <TextBlock Text="Oluşturma" Foreground="{StaticResource TextDim}" FontSize="11.5"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Card}" Padding="14,12">
+                                            <StackPanel>
+                                                <TextBlock Text="&#xE72E;" FontFamily="{StaticResource Icons}" FontSize="15" Foreground="{StaticResource TextDim}" Margin="0,0,0,6"/>
+                                                <TextBlock FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="Yetki yok"/>
+                                                            <Setter Property="Foreground" Value="{StaticResource Warning}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Selected.Authorization.IsComplete}" Value="True">
+                                                                    <Setter Property="Text" Value="Yetki var"/>
+                                                                    <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Text="Yetki kaydı" Foreground="{StaticResource TextDim}" FontSize="11.5"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SectionCard}" Visibility="{Binding HasCampaign, Converter={StaticResource InverseBoolToVis}}" Padding="28">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="&#xE762;" FontFamily="{StaticResource Icons}" FontSize="30" Foreground="{StaticResource TextFaint}" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Henüz kampanya seçilmedi" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Yukarıdaki listeden bir kampanya seçin veya '+ Yeni kampanya' ile oluşturun." Style="{StaticResource Hint}" HorizontalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource SectionCard}">
