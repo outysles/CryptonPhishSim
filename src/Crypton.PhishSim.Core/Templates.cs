@@ -5,14 +5,21 @@ public static class BuiltInTemplates
 {
     /// <summary>Profesyonel, markalı, tablo tabanlı HTML e-posta kabuğu (gerçek kurumsal e-posta görünümü).
     /// {{ad}}, {{link}}, {{logo}} birleştirme alanlarını kullanır.</summary>
-    public static string Shell(string color, string bodyHtml, string ctaText, string footer)
+    public static string Shell(string color, string brand, string bodyHtml, string ctaText, string footer)
     {
+        // Başlık, CSS/HTML tabanlı markalı banttır (sunucu görseline bağımlı değildir; her istemcide güvenilir görünür).
         const string tpl = """
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f7;padding:24px 0">
 <tr><td align="center">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e3e6eb">
-    <tr><td style="background:__COLOR__;line-height:0">
-      <img src="{{logo}}" width="600" alt="" style="display:block;border:0;width:100%;max-width:600px;height:auto">
+    <tr><td style="background:__COLOR__;padding:20px 36px;font-family:Segoe UI,Arial,sans-serif">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+        <td style="padding-right:12px;vertical-align:middle">
+          <table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="40" height="40" align="center" valign="middle"
+            style="width:40px;height:40px;background:#ffffff;border-radius:50%;color:__COLOR__;font-weight:bold;font-size:15px;font-family:Segoe UI,Arial,sans-serif">__INIT__</td></tr></table>
+        </td>
+        <td style="vertical-align:middle;color:#ffffff;font-size:22px;font-weight:bold">__BRAND__</td>
+      </tr></table>
     </td></tr>
     <tr><td style="padding:34px 40px;font-family:Segoe UI,Arial,sans-serif;color:#202124;font-size:15px;line-height:1.65">
       __BODY__
@@ -32,7 +39,17 @@ public static class BuiltInTemplates
   </table>
 </td></tr></table>
 """;
-        return tpl.Replace("__COLOR__", color).Replace("__BODY__", bodyHtml).Replace("__CTA__", ctaText).Replace("__FOOTER__", footer);
+        return tpl.Replace("__COLOR__", color).Replace("__INIT__", Initials(brand)).Replace("__BRAND__", brand)
+                  .Replace("__BODY__", bodyHtml).Replace("__CTA__", ctaText).Replace("__FOOTER__", footer);
+    }
+
+    private static string Initials(string brand)
+    {
+        var parts = brand.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return "•";
+        var s = parts[0][..1];
+        if (parts.Length > 1) s += parts[1][..1];
+        return s.ToUpperInvariant();
     }
 
     public static List<Template> All() =>
@@ -55,7 +72,7 @@ public static class BuiltInTemplates
                 "Bağlantı metni ile gerçek hedef adresi uyuşmuyor.",
                 "Kişisel bilgi/giriş bilgisi istiyor.",
             ],
-            HtmlBody = Shell("#e8601c",
+            HtmlBody = Shell("#e8601c", "Kargo Takip",
                 """
 <p style="margin:0 0 14px">Sayın <b>{{ad}}</b>,</p>
 <p style="margin:0 0 14px">Adınıza gelen <b>1 adet paket</b>, adres bilgisi eksik olduğu için teslim edilememiştir.
@@ -83,7 +100,7 @@ Paketinizin iadeye çıkmaması için <b>24 saat içinde</b> adresinizi doğrula
                 "Resmî BT süreci e-posta bağlantısıyla parola istemez.",
                 "Genel hitap ve imza eksikliği.",
             ],
-            HtmlBody = Shell("#2b6cb0",
+            HtmlBody = Shell("#2b6cb0", "BT Yardım Masası",
                 """
 <p style="margin:0 0 14px">Merhaba <b>{{ad}}</b>,</p>
 <p style="margin:0 0 14px">Kurumsal hesabınızın parolasının süresi <b>bugün</b> dolacaktır.
@@ -112,7 +129,7 @@ Hesabınızın kilitlenmemesi ve e-posta erişiminizin kesilmemesi için parolan
                 "E-posta bağlantısı üzerinden HRWEB'e giriş yapmanızı istiyor (HRWEB'e her zaman adres çubuğundan girin).",
                 "Aciliyet ve beklenmeyen bildirim.",
             ],
-            HtmlBody = Shell("#0b6bcb",
+            HtmlBody = Shell("#0b6bcb", "HRWEB",
                 """
 <p style="margin:0 0 14px">Sayın <b>{{ad}}</b>,</p>
 <p style="margin:0 0 14px">Aralık ayı bordronuz <b>HRWEB</b> üzerinde güncellenmiştir. Net ödeme tutarınızda
@@ -140,7 +157,7 @@ Hesabınızın kilitlenmemesi ve e-posta erişiminizin kesilmemesi için parolan
                 "Bağlantı resmî microsoft.com adresine gitmiyor.",
                 "Marka logosu/biçimi taklit ediliyor.",
             ],
-            HtmlBody = Shell("#0067b8",
+            HtmlBody = Shell("#0067b8", "Microsoft 365",
                 """
 <p style="margin:0 0 14px">Merhaba <b>{{ad}}</b>,</p>
 <p style="margin:0 0 14px">Hesabınızda <b>tanımadığımız bir konumdan</b> oturum açma denemesi tespit ettik.
@@ -168,7 +185,7 @@ Bu siz değilseniz, hesabınızı korumak için hemen kimliğinizi doğrulayın.
             ShowEmailField = false,
             ShowPasswordField = false,
             RedFlags = [],
-            HtmlBody = Shell("#107c10",
+            HtmlBody = Shell("#107c10", "BT Güvenlik",
                 """
 <p style="margin:0 0 14px">Merhaba <b>{{ad}}</b>,</p>
 <p style="margin:0 0 14px">Yakın zamanda kurumumuzun <b>iç güvenlik farkındalık çalışması</b> kapsamında gönderilen
