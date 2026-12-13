@@ -572,7 +572,7 @@
                                                 <Button DockPanel.Dock="Right" Content="Klasörü aç" Command="{Binding OpenDataDirCommand}" Margin="8,0,0,0"/>
                                                 <TextBox Text="{Binding DataDir, Mode=OneWay}" IsReadOnly="True" FontFamily="{StaticResource Mono}"/>
                                             </DockPanel>
-                                            <TextBlock Style="{StaticResource Hint}" Text="Veriler yalnızca bu bilgisayarda tutulur. Telemetri yoktur. Klasör CRYPTON_PHISH_DATA_DIR ile değiştirilebilir."/>
+                                            <TextBlock Style="{StaticResource Hint}" Text="Veriler bu bilgisayarda tutulur. Klasör CRYPTON_PHISH_DATA_DIR ile değiştirilebilir."/>
                                         </StackPanel>
                                     </Border>
                                 </Grid>
