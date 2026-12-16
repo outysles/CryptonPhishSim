@@ -363,7 +363,7 @@
                                 <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
                                     <Button Content="Yenile" Command="{Binding RefreshReportCommand}"/>
                                     <Button Content="Markdown rapor" Command="{Binding ExportReportCommand}" CommandParameter="md"/>
-                                    <Button Content="HTML rapor" Command="{Binding ExportReportCommand}" CommandParameter="html" Style="{StaticResource AccentButton}"/>
+                                    <Button Content="HTML rapor" Command="{Binding ExportReportCommand}" CommandParameter="html"/>
                                 </WrapPanel>
                             </DockPanel>
 
